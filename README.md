@@ -12,9 +12,19 @@ Cuts background services, processes and RAM use on Windows 10/11 for Counter-Str
 
 > **Honest expectation:** I found no controlled test showing that disabling services raises CS2 FPS. This frees RAM and removes background activity, which matters most on 8 to 16 GB PCs. The big FPS levers are the [video settings](#cs2-settings). Measure your own result with [`Measure.ps1`](#prove-it-on-your-pc).
 
-## How to run
+## Install with one command
 
-1. **Code → Download ZIP** (or `git clone https://github.com/Zazzop/CS2-Windows-Boost`)
+With [Git](https://git-scm.com/download/win) installed, open **PowerShell** and paste:
+
+```powershell
+git clone https://github.com/Zazzop/CS2-Windows-Boost; .\CS2-Windows-Boost\Run.bat
+```
+
+It downloads the project into the current folder and opens the menu with an administrator prompt. Nothing changes until you pick an option. To update later: `git -C CS2-Windows-Boost pull`.
+
+## How to run without Git
+
+1. **Code → Download ZIP**
 2. Right-click the ZIP → **Properties → Unblock**, then extract
 3. Double-click **`Run.bat`** and accept the administrator prompt
 4. Choose **1** (preview), then **2** (Safe) or **4** (Aggressive)
@@ -78,12 +88,25 @@ Figures are from [ThourCS2's 2025 test](https://x.com/ThourCS2/status/1959911437
 
 ## NVIDIA driver
 
-| GPU | Driver (2026-12-08) |
-|---|---|
-| GTX 16 / RTX 20–50, Windows 11 | **621.47** (fallback 617.42) |
-| GTX 10 and older | **582.78** |
+| GPU (Windows 11) | Driver (2026-12-08) | Fallback |
+|---|---|---|
+| **RTX 50** | **621.47** | 617.42 |
+| **RTX 40** | **621.47** | 617.42 |
+| **RTX 30** | **621.47** | 617.42 |
+| RTX 20 / GTX 16 | **621.47** | 617.42 |
+| GTX 10 and older | **582.78** | |
 
 No driver is proven faster in CS2; this choice is about security and support. Evidence, the one benchmark that exists and why old "golden" drivers are a bad idea: **[docs/DRIVERS.md](docs/DRIVERS.md)**. Run `.\Driver.ps1` to check yours.
+
+## Before / after benchmarks
+
+| GPU | Change | Before | After | Source |
+|---|---|---|---|---|
+| RTX 3060 | Reflex off → on, latency | 16 ms | 11 ms | NVIDIA's own data, 2023 |
+| RTX 4070 | Reflex off → on, latency | 10 ms | 8 ms | NVIDIA's own data, 2023 |
+| RTX 5070 | Driver hotfix, 1% low | 297.1 FPS | 331.6 FPS | one tester, 2025 |
+
+These are **not** results of this tool, which has not been benchmarked yet. Sources, RTX 30/40/50 reference runs and how to make your own report: **[docs/BENCHMARKS.md](docs/BENCHMARKS.md)**.
 
 ## What other tweaks measure
 

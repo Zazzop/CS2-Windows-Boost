@@ -47,21 +47,23 @@ function Get-Median([double[]]$values) {
 if ($Compare) {
     $Compare = @($Compare -split ',')   # "powershell -File" passes a,b as one string
     if ($Compare.Count -ne 2) { throw 'Use -Compare before,after' }
-    $a, $b = $Compare | ForEach-Object { Get-Content (Join-Path $results "$_.json") -Raw | ConvertFrom-Json }
-    foreach ($metric in 'Processes', 'RunningServices', 'RamUsedMB', 'AvgFps', 'Low1Fps', 'Low01Fps') {
-        $x = $a.$metric; $y = $b.$metric
-        if ($null -eq $x -or $null -eq $y) { continue }
-        [pscustomobject]@{
-            Metric = $metric; $Compare[0] = $x; $Compare[1] = $y
-            Change = if ($x) { '{0:+0.0;-0.0;0.0} %' -f (100 * ($y - $x) / $x) } else { '-' }
-        }
-    }
+    $first, $second = $Compare | ForEach-Object { Get-Content (Join-Path $results "$_.json") -Raw | ConvertFrom-Json }
+    $markdown = New-ComparisonReport -Before $first -After $second
+    $file = Join-Path $results "$($Compare[0])-vs-$($Compare[1]).md"
+    $markdown | Set-Content $file -Encoding UTF8
+    $markdown
+    Write-Host "`nSaved: $file (paste it into a GitHub issue to share your result)"
     return
 }
 
 if (-not $Name) { throw 'Give the measurement a name, e.g. -Name before' }
 New-Item -ItemType Directory $results -Force | Out-Null
 $report = [ordered]@{ Date = (Get-Date -Format s) }
+$gpu = Get-CimInstance Win32_VideoController | Sort-Object { $_.Name -notmatch 'NVIDIA|Radeon RX' } | Select-Object -First 1
+$report.Gpu = $gpu.Name
+$report.Driver = if ($gpu.Name -match 'NVIDIA') { ConvertTo-NvidiaVersion $gpu.DriverVersion } else { $gpu.DriverVersion }
+$report.Cpu = (Get-CimInstance Win32_Processor | Select-Object -First 1).Name.Trim()
+$report.WindowsBuild = [Environment]::OSVersion.Version.Build
 $snapshot = Get-SystemSnapshot
 foreach ($p in $snapshot.PSObject.Properties) { $report[$p.Name] = $p.Value }
 

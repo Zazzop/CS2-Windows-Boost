@@ -152,3 +152,26 @@ Describe 'Driver recommendation' {
         Get-DriverAdvice -GpuName 'AMD Radeon RX 9070 XT' -Version '1.0' -WindowsBuild 26200 | Should BeNullOrEmpty
     }
 }
+
+Describe 'Before/after report' {
+    $before = [pscustomobject]@{ Gpu = 'RTX 4070'; Cpu = 'i5'; Driver = '621.47'; WindowsBuild = 26200; Processes = 200; RamUsedMB = 8000; AvgFps = 300; Low1Fps = 150 }
+    $after = [pscustomobject]@{ Gpu = 'RTX 4070'; Cpu = 'i5'; Driver = '621.47'; WindowsBuild = 26200; Processes = 150; RamUsedMB = 6000; AvgFps = 303; Low1Fps = 165 }
+
+    It 'lists changes with an invariant decimal point' {
+        $md = New-ComparisonReport -Before $before -After $after
+        $md | Should Match '\| Processes \| 200 \| 150 \| -25\.0 % \|'
+        $md | Should Match '\| 1% low FPS \| 150 \| 165 \| \+10\.0 % \|'
+        $md | Should Match 'RTX 4070'
+    }
+
+    It 'draws an FPS chart only when FPS was captured' {
+        (New-ComparisonReport -Before $before -After $after) | Should Match 'xychart-beta'
+        $noFps = [pscustomobject]@{ Processes = 200 }
+        (New-ComparisonReport -Before $noFps -After $noFps) | Should Not Match 'xychart-beta'
+    }
+
+    It 'warns when the driver differs between runs' {
+        $other = $after.PSObject.Copy(); $other.Driver = '617.42'
+        (New-ComparisonReport -Before $before -After $other) | Should Match 'Not a like-for-like'
+    }
+}

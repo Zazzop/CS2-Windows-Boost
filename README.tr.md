@@ -12,9 +12,19 @@ Counter-Strike 2 için Windows 10/11'de arka plan servislerini, process'leri ve 
 
 > **Dürüst beklenti:** Servis kapatmanın CS2 FPS'ini artırdığını gösteren kontrollü bir test bulamadım. Bu araç RAM boşaltır ve arka plan etkinliğini azaltır; en çok 8–16 GB'lık bilgisayarlarda hissedilir. Asıl FPS farkını [görüntü ayarları](#cs2-ayarları) yaratır. Kendi sonucunu [`Measure.ps1`](#kendi-pcnde-kanıtla) ile ölç.
 
-## Nasıl çalıştırılır
+## Tek komutla kurulum
 
-1. **Code → Download ZIP** (veya `git clone https://github.com/Zazzop/CS2-Windows-Boost`)
+[Git](https://git-scm.com/download/win) kuruluyken **PowerShell** aç ve yapıştır:
+
+```powershell
+git clone https://github.com/Zazzop/CS2-Windows-Boost; .\CS2-Windows-Boost\Run.bat
+```
+
+Projeyi bulunduğun klasöre indirir ve yönetici izni isteyerek menüyü açar. Bir seçenek seçmeden hiçbir şey değişmez. Sonradan güncellemek için: `git -C CS2-Windows-Boost pull`.
+
+## Git olmadan çalıştırma
+
+1. **Code → Download ZIP**
 2. ZIP'e sağ tıkla → **Özellikler → Engellemeyi kaldır**, sonra klasöre çıkar
 3. **`Run.bat`** dosyasına çift tıkla, yönetici iznini onayla
 4. Önce **1** (önizleme), sonra **2** (Safe) veya **4** (Aggressive)
@@ -78,12 +88,25 @@ Rakamlar [ThourCS2'nin 2025 testinden](https://x.com/ThourCS2/status/19599114379
 
 ## NVIDIA sürücüsü
 
-| Ekran kartı | Sürücü (2026-12-08) |
-|---|---|
-| GTX 16 / RTX 20–50, Windows 11 | **621.47** (sorun çıkarırsa 617.42) |
-| GTX 10 ve öncesi | **582.78** |
+| Ekran kartı (Windows 11) | Sürücü (2026-12-08) | Sorun çıkarırsa |
+|---|---|---|
+| **RTX 50** | **621.47** | 617.42 |
+| **RTX 40** | **621.47** | 617.42 |
+| **RTX 30** | **621.47** | 617.42 |
+| RTX 20 / GTX 16 | **621.47** | 617.42 |
+| GTX 10 ve öncesi | **582.78** | |
 
 CS2'de daha hızlı olduğu kanıtlanmış bir sürücü yok; bu seçim güvenlik ve destek durumuna dayanıyor. Kanıtlar, mevcut tek benchmark ve eski "efsane" sürücülerin neden kötü fikir olduğu: **[docs/DRIVERS.md](docs/DRIVERS.md)** (İngilizce). Seninkini kontrol etmek için `.\Driver.ps1`.
+
+## Before / after benchmarkları
+
+| Ekran kartı | Değişiklik | Önce | Sonra | Kaynak |
+|---|---|---|---|---|
+| RTX 3060 | Reflex kapalı → açık, gecikme | 16 ms | 11 ms | NVIDIA'nın kendi verisi, 2023 |
+| RTX 4070 | Reflex kapalı → açık, gecikme | 10 ms | 8 ms | NVIDIA'nın kendi verisi, 2023 |
+| RTX 5070 | Sürücü hotfix'i, %1 low | 297.1 FPS | 331.6 FPS | tek testçi, 2025 |
+
+Bunlar **bu aracın sonuçları değil**; araç henüz benchmark edilmedi. Kaynaklar, RTX 30/40/50 referans ölçümleri ve kendi raporunu üretme: **[docs/BENCHMARKS.md](docs/BENCHMARKS.md)** (İngilizce).
 
 ## Diğer ayarlar ne ölçmüş
 

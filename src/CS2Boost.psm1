@@ -251,6 +251,39 @@ function Get-DriverAdvice {
     }
 }
 
+# --- Before/after report ---------------------------------------------------------
+
+function New-ComparisonReport {
+    param([Parameter(Mandatory)]$Before, [Parameter(Mandatory)]$After)
+    $c = [Globalization.CultureInfo]::InvariantCulture
+    $lines = @('# CS2 before / after', '')
+    foreach ($p in 'Gpu', 'Cpu', 'Driver', 'WindowsBuild') {
+        if ($After.$p) { $lines += "- ${p}: $($After.$p)" }
+    }
+    $differs = @('Gpu', 'Cpu', 'Driver', 'WindowsBuild' | Where-Object { "$($Before.$_)" -ne "$($After.$_)" })
+    if ($differs.Count) { $lines += '', "> Not a like-for-like comparison, these changed: $($differs -join ', ')" }
+    $lines += '', '| Metric | Before | After | Change |', '|---|---|---|---|'
+    $metrics = [ordered]@{
+        Processes = 'Processes'; RunningServices = 'Running services'; RamUsedMB = 'RAM in use (MB)'
+        AvgFps = 'Average FPS'; Low1Fps = '1% low FPS'; Low01Fps = '0.1% low FPS'
+    }
+    foreach ($m in $metrics.Keys) {
+        $x = $Before.$m; $y = $After.$m
+        if ($null -eq $x -or $null -eq $y) { continue }
+        $change = if ($x) { [string]::Format($c, '{0:+0.0;-0.0;0.0} %', (100.0 * ($y - $x) / $x)) } else { '-' }
+        $lines += [string]::Format($c, '| {0} | {1} | {2} | {3} |', $metrics[$m], $x, $y, $change)
+    }
+    if ($Before.AvgFps -and $After.AvgFps) {
+        $values = @($Before.AvgFps, $After.AvgFps, $Before.Low1Fps, $After.Low1Fps)
+        $top = [int]([math]::Ceiling(($values | Measure-Object -Maximum).Maximum / 100) * 100)
+        $bars = ($values | ForEach-Object { [string]::Format($c, '{0}', $_) }) -join ', '
+        $lines += '', '```mermaid', 'xychart-beta', '    title "CS2 FPS"',
+            '    x-axis ["Avg before", "Avg after", "1% low before", "1% low after"]',
+            "    y-axis `"FPS`" 0 --> $top", "    bar [$bars]", '```'
+    }
+    $lines -join "`n"
+}
+
 Export-ModuleMember -Function Get-Manifest, Get-Tweaks, Invoke-Tweaks, Restore-Tweaks, Set-HighPerformancePlan,
     Get-StartupItems, Disable-StartupItem, Import-FrameTimes, Get-FrameStats, Get-SystemSnapshot,
-    Get-GpuFamily, ConvertTo-NvidiaVersion, Get-DriverAdvice
+    Get-GpuFamily, ConvertTo-NvidiaVersion, Get-DriverAdvice, New-ComparisonReport
