@@ -1,13 +1,13 @@
 <div align="center">
 
-# 🔥 CS2 Windows Boost · Extreme
+<img src="assets/banner.svg" alt="CS2 Windows Boost" width="100%">
 
-**Windows'ta daha az çöp, Counter-Strike 2'ye daha çok yer.**
+<br><br>
 
-![Windows 10 | 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)
-![FACEIT uyumlu](https://img.shields.io/badge/FACEIT-uyumlu-FF5500)
-![Geri alınabilir](https://img.shields.io/badge/geri%20alma-tek%20t%C4%B1k-2EA44F)
-![Lisans MIT](https://img.shields.io/badge/lisans-MIT-blue)
+![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=for-the-badge&labelColor=0d1117&logo=windows&logoColor=white)
+![FACEIT](https://img.shields.io/badge/FACEIT-friendly-FF5500?style=for-the-badge&labelColor=0d1117)
+![Undo](https://img.shields.io/badge/undo-1%20click-2EA44F?style=for-the-badge&labelColor=0d1117)
+![License](https://img.shields.io/badge/license-MIT-30363d?style=for-the-badge&labelColor=0d1117)
 
 [English](README.md) · **Türkçe**
 
@@ -83,11 +83,16 @@ Kaldırılan uygulamalar ve OneDrive menü 7 ile geri **gelmez**.
 <a id="install"></a>
 ## 🚀 Kurulum
 
-[Git](https://git-scm.com/download/win) kuruluyken **PowerShell** aç ve bu tek satırı yapıştır:
+**Yol 1 · tek komut, Git gerekmez.** **PowerShell**'i aç (Başlat → `PowerShell` yaz) ve yapıştır:
 
 ```powershell
-git clone -b extreme https://github.com/Zazzop/CS2-Windows-Boost CS2-Boost-Extreme; .\CS2-Boost-Extreme\Run.bat
+iwr https://github.com/Zazzop/CS2-Windows-Boost/archive/refs/heads/extreme.zip -UseBasicParsing -OutFile $env:TEMP\cs2boost.zip; Expand-Archive $env:TEMP\cs2boost.zip $env:USERPROFILE\CS2-Boost-Extreme -Force; & "$env:USERPROFILE\CS2-Boost-Extreme\CS2-Windows-Boost-extreme\Run.bat"
 ```
+
+Projeyi `%USERPROFILE%\CS2-Boost-Extreme` klasörüne indirir ve açar. Güncellemek için aynı satırı tekrar çalıştır.
+
+**Yol 2 · tek tık.** [![ZIP indir](https://img.shields.io/badge/%E2%AC%87%EF%B8%8F-Download%20ZIP-FF5500?style=for-the-badge&labelColor=0d1117)](https://github.com/Zazzop/CS2-Windows-Boost/archive/refs/heads/extreme.zip)
+Sonra ZIP'e sağ tıkla → **Özellikler** → **Engellemeyi kaldır** → klasöre çıkar → **`Run.bat`** dosyasına çift tıkla.
 
 Yönetici izni sorulunca **Evet** de. Bir menü açılır, sen seçmeden hiçbir şey değişmez:
 
@@ -103,11 +108,11 @@ Yönetici izni sorulunca **Evet** de. Bir menü açılır, sen seçmeden hiçbir
 Sonra **bilgisayarı yeniden başlat**.
 
 <details>
-<summary>📦 Git yok mu? ZIP kullan</summary>
+<summary>🐙 Git varsa: clone ile kur</summary>
 
-1. Sayfanın üstünden **Code → Download ZIP**
-2. ZIP'e sağ tıkla → **Özellikler** → **Engellemeyi kaldır** kutusunu işaretle
-3. Klasöre çıkar ve **`Run.bat`** dosyasına çift tıkla
+```powershell
+git clone -b extreme https://github.com/Zazzop/CS2-Windows-Boost CS2-Boost-Extreme; .\CS2-Boost-Extreme\Run.bat
+```
 
 </details>
 

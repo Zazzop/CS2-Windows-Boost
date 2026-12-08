@@ -1,13 +1,13 @@
 <div align="center">
 
-# 🔥 CS2 Windows Boost · Extreme
+<img src="assets/banner.svg" alt="CS2 Windows Boost" width="100%">
 
-**Less junk running in Windows. More room for Counter-Strike 2.**
+<br><br>
 
-![Windows 10 | 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)
-![FACEIT friendly](https://img.shields.io/badge/FACEIT-friendly-FF5500)
-![Reversible](https://img.shields.io/badge/undo-1%20click-2EA44F)
-![License MIT](https://img.shields.io/badge/license-MIT-blue)
+![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=for-the-badge&labelColor=0d1117&logo=windows&logoColor=white)
+![FACEIT](https://img.shields.io/badge/FACEIT-friendly-FF5500?style=for-the-badge&labelColor=0d1117)
+![Undo](https://img.shields.io/badge/undo-1%20click-2EA44F?style=for-the-badge&labelColor=0d1117)
+![License](https://img.shields.io/badge/license-MIT-30363d?style=for-the-badge&labelColor=0d1117)
 
 **English** · [Türkçe](README.tr.md)
 
@@ -83,11 +83,16 @@ Removed apps and OneDrive are **not** restored by menu 7.
 <a id="install"></a>
 ## 🚀 Install
 
-With [Git](https://git-scm.com/download/win) installed, open **PowerShell** and paste this one line:
+**Option 1 · one command, no Git needed.** Open **PowerShell** (Start → type `PowerShell`) and paste:
 
 ```powershell
-git clone -b extreme https://github.com/Zazzop/CS2-Windows-Boost CS2-Boost-Extreme; .\CS2-Boost-Extreme\Run.bat
+iwr https://github.com/Zazzop/CS2-Windows-Boost/archive/refs/heads/extreme.zip -UseBasicParsing -OutFile $env:TEMP\cs2boost.zip; Expand-Archive $env:TEMP\cs2boost.zip $env:USERPROFILE\CS2-Boost-Extreme -Force; & "$env:USERPROFILE\CS2-Boost-Extreme\CS2-Windows-Boost-extreme\Run.bat"
 ```
+
+It downloads the project to `%USERPROFILE%\CS2-Boost-Extreme` and opens it. Run the same line again to update.
+
+**Option 2 · one click.** [![Download ZIP](https://img.shields.io/badge/%E2%AC%87%EF%B8%8F-Download%20ZIP-FF5500?style=for-the-badge&labelColor=0d1117)](https://github.com/Zazzop/CS2-Windows-Boost/archive/refs/heads/extreme.zip)
+Then right-click the ZIP → **Properties** → tick **Unblock** → extract → double-click **`Run.bat`**.
 
 Click **Yes** on the administrator prompt. A menu opens, and nothing changes until you choose:
 
@@ -103,11 +108,11 @@ Click **Yes** on the administrator prompt. A menu opens, and nothing changes unt
 Then **restart your PC**.
 
 <details>
-<summary>📦 No Git? Use the ZIP</summary>
+<summary>🐙 Have Git? Clone instead</summary>
 
-1. Click **Code → Download ZIP** at the top of this page
-2. Right-click the ZIP → **Properties** → tick **Unblock**
-3. Extract it and double-click **`Run.bat`**
+```powershell
+git clone -b extreme https://github.com/Zazzop/CS2-Windows-Boost CS2-Boost-Extreme; .\CS2-Boost-Extreme\Run.bat
+```
 
 </details>
 
