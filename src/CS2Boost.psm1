@@ -9,10 +9,19 @@ $script:StartupApprovedPaths = @(
 function Get-Manifest { & ([scriptblock]::Create((Get-Content -LiteralPath $script:ManifestPath -Raw))) }
 
 function Get-Tweaks {
-    param([ValidateSet('Safe', 'Aggressive')][string]$Profile = 'Safe')
+    param([ValidateSet('Safe', 'Aggressive', 'Extreme')][string]$Profile = 'Safe')
     $m = Get-Manifest
     $list = @($m.Safe)
-    if ($Profile -eq 'Aggressive') { $list += $m.Aggressive }
+    if ($Profile -ne 'Safe') { $list += $m.Aggressive }
+    if ($Profile -eq 'Extreme') {
+        $list += $m.Extreme
+        # Only matters on PCs with two GPUs; harmless elsewhere.
+        $exe = Get-Cs2Exe
+        if ($exe) {
+            $list += @{ Id = 'gpu.cs2'; Path = 'HKCU:\SOFTWARE\Microsoft\DirectX\UserGpuPreferences'; Name = $exe
+                Kind = 'String'; Value = 'GpuPreference=2;'; Why = 'CS2 always uses the high performance GPU' }
+        }
+    }
     foreach ($t in $list) {
         $c = $t.Clone()
         if ($c.Service) {
@@ -22,6 +31,23 @@ function Get-Tweaks {
             $c.OnlyIfKeyExists = $true
         }
         [pscustomobject]$c
+    }
+}
+
+# --- CS2 location --------------------------------------------------------------
+
+function Get-Cs2Exe {
+    param([string]$SteamPath = (Get-ItemProperty 'HKCU:\Software\Valve\Steam' -ErrorAction SilentlyContinue).SteamPath)
+    if (-not $SteamPath -or -not (Test-Path -LiteralPath $SteamPath)) { return }
+    $libraries = @($SteamPath -replace '/', '\')
+    $vdf = Join-Path $SteamPath 'steamapps\libraryfolders.vdf'
+    if (Test-Path -LiteralPath $vdf) {
+        $libraries += Select-String -LiteralPath $vdf -Pattern '"path"\s+"([^"]+)"' -AllMatches |
+            ForEach-Object { $_.Matches } | ForEach-Object { $_.Groups[1].Value -replace '\\\\', '\' }
+    }
+    foreach ($library in $libraries) {
+        $exe = Join-Path $library 'steamapps\common\Counter-Strike Global Offensive\game\bin\win64\cs2.exe'
+        if (Test-Path -LiteralPath $exe -ErrorAction SilentlyContinue) { return $exe }
     }
 }
 
@@ -93,6 +119,17 @@ function Restore-Tweaks {
         if ($e.Id -eq 'power.plan') {
             if ("$($e.Value)" -match '^[0-9a-fA-F-]{36}$') {
                 powercfg /setactive $e.Value
+                [pscustomobject]@{ Id = $e.Id; Status = 'Restored' }
+            }
+            continue
+        }
+        if ($e.Id -eq 'power.lowlatency') {
+            if ("$($e.Value)" -match '^[0-9a-fA-F-]{36}$' -and "$($e.Name)" -match '^[0-9a-fA-F-]{36}$') {
+                Invoke-PowerCfg '/setactive', $e.Value | Out-Null
+                # delete only the copy this tool made
+                if (Invoke-PowerCfg '/list' | Select-String -Pattern "$($e.Name).*$($script:PlanName)") {
+                    Invoke-PowerCfg '/delete', $e.Name | Out-Null
+                }
                 [pscustomobject]@{ Id = $e.Id; Status = 'Restored' }
             }
             continue
@@ -179,6 +216,35 @@ function Set-HighPerformancePlan {
         Save-State $StatePath $state
     }
     powercfg /setactive $script:HighPerfGuid
+    & $result 'Applied'
+}
+
+# A copy of your current plan, so undo is simply switching back and deleting the copy.
+$script:PlanName = 'CS2 Boost'
+$script:PlanSettings = @(
+    @('2a737441-1930-4402-8d77-b2bebba308a3', '48e6b7a6-50f5-4782-a5d4-53bb8f07e226', 0)   # USB selective suspend off
+    @('501a4d13-42af-4429-9fd1-a8218c268e20', 'ee12f906-d277-404b-b6da-e5fa1a576df5', 0)   # PCIe link power saving off
+    @('54533251-82be-4824-96c1-47b60b740d00', '893dee8e-2bef-41e0-89c6-b55d0929964c', 100) # minimum CPU state 100 %
+)
+
+function Invoke-PowerCfg([string[]]$Arguments) { & powercfg.exe @Arguments }
+
+function Get-ActivePlan { [regex]::Match("$(Invoke-PowerCfg '/getactivescheme')", '[0-9a-fA-F-]{36}').Value }
+
+function New-LowLatencyPlan {
+    param([Parameter(Mandatory)][string]$StatePath, [switch]$DryRun)
+    $result = { param($s) [pscustomobject]@{ Id = 'power.lowlatency'; Status = $s; Why = 'USB / PCIe power saving off and CPU at full speed when plugged in (more heat)' } }
+    $state = @(Read-State $StatePath)
+    if ($state | Where-Object { $_.Id -eq 'power.lowlatency' }) { return & $result 'AlreadySet' }
+    if ($DryRun) { return & $result 'WouldApply' }
+    $previous = Get-ActivePlan
+    $copy = [regex]::Match("$(Invoke-PowerCfg '/duplicatescheme', $previous)", '[0-9a-fA-F-]{36}').Value
+    if (-not $copy) { return & $result 'Failed: could not copy the power plan' }
+    $state += [pscustomobject]@{ Id = 'power.lowlatency'; Path = ''; Name = $copy; Existed = $true; Value = $previous; Kind = '' }
+    Save-State $StatePath $state
+    Invoke-PowerCfg '/changename', $copy, $script:PlanName | Out-Null
+    foreach ($s in $script:PlanSettings) { Invoke-PowerCfg '/setacvalueindex', $copy, $s[0], $s[1], $s[2] | Out-Null }
+    Invoke-PowerCfg '/setactive', $copy | Out-Null
     & $result 'Applied'
 }
 
@@ -332,4 +398,4 @@ function New-ComparisonReport {
 
 Export-ModuleMember -Function Get-Manifest, Get-Tweaks, Invoke-Tweaks, Restore-Tweaks, Set-HighPerformancePlan,
     Get-StartupItems, Disable-StartupItem, Import-FrameTimes, Get-FrameStats, Get-SystemSnapshot,
-    Get-GpuFamily, ConvertTo-NvidiaVersion, Get-DriverAdvice, New-ComparisonReport, Disable-Tasks
+    Get-GpuFamily, ConvertTo-NvidiaVersion, Get-DriverAdvice, New-ComparisonReport, Disable-Tasks, Get-Cs2Exe, New-LowLatencyPlan

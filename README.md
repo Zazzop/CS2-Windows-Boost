@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🎯 CS2 Windows Boost
+# 🔥 CS2 Windows Boost · Extreme
 
 **Less junk running in Windows. More room for Counter-Strike 2.**
 
@@ -11,12 +11,57 @@
 
 **English** · [Türkçe](README.tr.md)
 
-| [🚀<br>Install](#install) | [🧹<br>What it turns off](#debloat) | [🎮<br>Game mode](#session) | [⚙️<br>CS2 settings](#cs2) | [🟩<br>NVIDIA](#driver) | [📊<br>Benchmarks](#bench) | [↩️<br>Undo](#undo) |
-|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| [🔥<br>Extreme](#extreme) | [🚀<br>Install](#install) | [🧹<br>What it turns off](#debloat) | [🎮<br>Game mode](#session) | [⚙️<br>CS2 settings](#cs2) | [🟩<br>NVIDIA](#driver) | [📊<br>Benchmarks](#bench) | [↩️<br>Undo](#undo) |
+|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 
 </div>
 
 ---
+
+<a id="extreme"></a>
+## 🔥 What is different in this edition
+
+This is the `extreme` branch, for **gaming-only PCs**. Do not use it on a work or school computer. The calmer version is on [`main`](https://github.com/Zazzop/CS2-Windows-Boost/tree/main).
+
+Menu **9** applies everything in Aggressive plus the items below, and asks you to type `EXTREME` first. Antivirus, Windows Update, Memory Integrity and Secure Boot **still stay on**.
+
+### ⚡ Input lag and performance
+
+| Change | How sure are we? |
+|---|---|
+| 🔌 USB and PCIe power saving off, CPU at full speed (new power plan, plugged in only) | ✅ Real settings; no CS2 lag measurement. More heat and fan noise |
+| 🐢 Windows power throttling off | ✅ Real setting; no CS2 measurement |
+| 🎮 CS2 pinned to the powerful GPU (laptops with two GPUs) | ✅ Helps only if CS2 was on the weak GPU |
+| 🕹️ Game Mode on | ➖ Measured difference was noise |
+| 🎚️ Foreground priority, multimedia and network throttling | ❔ Unproven, popular in tuning guides |
+| 🖱️ NVIDIA Reflex (set it in game) | ✅ The one with numbers: 16 → 11 ms on an RTX 3060 (NVIDIA's data) |
+
+<details>
+<summary>🔴 <b>What stops working</b> · read this</summary>
+
+| Turned off | What you lose |
+|---|---|
+| 🖥️ Remote Desktop | Nobody can remote into this PC |
+| 📁 File and printer sharing | Other PCs cannot open your shared folders |
+| 📡 Network discovery, casting, hotspot | Seeing other devices, casting to a TV, sharing your internet |
+| ☁️ OneDrive sync | Files stop syncing |
+| 📋 Nearby sharing, cross-device clipboard | Phone and PC hand-off |
+| 💡 Sensors | Auto brightness and screen rotation on laptops |
+| 🪪 Smart cards, 🖨️ scanners, 👪 parental controls | Those features |
+
+</details>
+
+<details>
+<summary>🗑️ <b>Bloatware removal</b> · menu 6 and 10</summary>
+
+Menu **6** offers 54 preinstalled apps, including Teams, Outlook, Phone Link, Media Player, Widgets, Xbox apps (breaks Game Pass), Candy Crush, TikTok, Netflix and others. It lists what it found and asks. Store, security app, drivers' panels and game runtimes are kept.
+
+Menu **10** uninstalls OneDrive. It refuses if your Desktop, Documents or Pictures are stored in OneDrive.
+
+Removed apps and OneDrive are **not** restored by menu 7.
+</details>
+
+> ⚠️ Not yet tried end to end on a real PC. Test on a spare machine or virtual machine first. Undo with menu **7** of **this** edition.
 
 <a id="install"></a>
 ## 🚀 Install
@@ -24,7 +69,7 @@
 With [Git](https://git-scm.com/download/win) installed, open **PowerShell** and paste this one line:
 
 ```powershell
-git clone https://github.com/Zazzop/CS2-Windows-Boost; .\CS2-Windows-Boost\Run.bat
+git clone -b extreme https://github.com/Zazzop/CS2-Windows-Boost CS2-Boost-Extreme; .\CS2-Boost-Extreme\Run.bat
 ```
 
 Click **Yes** on the administrator prompt. A menu opens, and nothing changes until you choose:
@@ -35,6 +80,8 @@ Click **Yes** on the administrator prompt. A menu opens, and nothing changes unt
 | **2** | 🟢 Safe: removes clutter, you will not miss anything |
 | **4** | 🔴 Aggressive: removes more, some Windows features stop working |
 | **7** | ↩️ Puts everything back |
+| **8** / **9** | 🔥 Preview / apply **Extreme** |
+| **10** | ☁️ Uninstall OneDrive |
 
 Then **restart your PC**.
 
@@ -220,7 +267,7 @@ Open `Run.bat` and press **7**, then restart. Settings, tasks and startup choice
 
 **The prompt asked for another account's password.** Then personal settings go to that account. Sign in with an administrator account instead.
 
-**How do I update?** `git -C CS2-Windows-Boost pull`
+**How do I update?** `git -C CS2-Boost-Extreme pull`
 
 </details>
 

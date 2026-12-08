@@ -99,6 +99,69 @@
         @{ Id = 'ui.animate'; Path = 'HKCU:\Control Panel\Desktop\WindowMetrics'; Name = 'MinAnimate'; Kind = 'String'; Value = '0'; Why = 'Minimize/maximize animation off' }
     )
 
+    # Added on top of Aggressive. Cuts features most gaming-only PCs never use. Do not use on a work PC.
+    # "unproven" = widely recommended, but no measurement shows it lowers input lag.
+    Extreme = @(
+        # --- Input lag and scheduling ---
+        @{ Id = 'lag.powerthrottle'; Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Power\PowerThrottling'; Name = 'PowerThrottlingOff'; Kind = 'DWord'; Value = 1; Why = 'Windows no longer slows background threads to save power' }
+        @{ Id = 'lag.priority'; Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\PriorityControl'; Name = 'Win32PrioritySeparation'; Kind = 'DWord'; Value = 38; Why = 'Favour the foreground game (unproven)' }
+        @{ Id = 'lag.responsiveness'; Path = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile'; Name = 'SystemResponsiveness'; Kind = 'DWord'; Value = 10; Why = 'Less CPU reserved for background multimedia tasks (unproven)' }
+        @{ Id = 'lag.netthrottle'; Path = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile'; Name = 'NetworkThrottlingIndex'; Kind = 'DWord'; Value = -1; Why = 'No network throttling during media playback (unproven)' }
+        @{ Id = 'lag.gamemode'; Path = 'HKCU:\Software\Microsoft\GameBar'; Name = 'AutoGameModeEnabled'; Kind = 'DWord'; Value = 1; Why = 'Windows Game Mode on' }
+        @{ Id = 'lag.startupdelay'; Path = 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Serialize'; Name = 'StartupDelayInMSec'; Kind = 'DWord'; Value = 0; Why = 'No artificial delay for startup programs (unproven)' }
+        @{ Id = 'lag.menudelay'; Path = 'HKCU:\Control Panel\Desktop'; Name = 'MenuShowDelay'; Kind = 'String'; Value = '0'; Why = 'Menus open instantly (desktop only, not in game)' }
+
+        # --- Remaining hidden background features ---
+        @{ Id = 'x.websearch'; Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows Search'; Name = 'DisableWebSearch'; Kind = 'DWord'; Value = 1; Why = 'No web search from Windows search' }
+        @{ Id = 'x.cloudclip'; Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\System'; Name = 'AllowCrossDeviceClipboard'; Kind = 'DWord'; Value = 0; Why = 'BREAKS clipboard sync between devices' }
+        @{ Id = 'x.crossdevice'; Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\System'; Name = 'EnableCdp'; Kind = 'DWord'; Value = 0; Why = 'BREAKS Nearby sharing and continue-on-PC' }
+        @{ Id = 'x.onedrivesync'; Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\OneDrive'; Name = 'DisableFileSyncNGSC'; Kind = 'DWord'; Value = 1; Why = 'BREAKS OneDrive sync' }
+        @{ Id = 'x.maps'; Path = 'HKLM:\SYSTEM\Maps'; Name = 'AutoUpdateEnabled'; Kind = 'DWord'; Value = 0; Why = 'No automatic map downloads' }
+
+        # --- Services ---
+        @{ Id = 'svc.SensorService'; Service = 'SensorService'; Value = 4; Why = 'BREAKS auto brightness and screen rotation' }
+        @{ Id = 'svc.SensrSvc'; Service = 'SensrSvc'; Value = 4; Why = 'BREAKS adaptive brightness' }
+        @{ Id = 'svc.SensorDataService'; Service = 'SensorDataService'; Value = 4; Why = 'BREAKS sensor features' }
+        @{ Id = 'svc.SCardSvr'; Service = 'SCardSvr'; Value = 4; Why = 'BREAKS smart card sign-in (work PCs: do not use)' }
+        @{ Id = 'svc.ScDeviceEnum'; Service = 'ScDeviceEnum'; Value = 4; Why = 'BREAKS smart card readers' }
+        @{ Id = 'svc.SCPolicySvc'; Service = 'SCPolicySvc'; Value = 4; Why = 'BREAKS smart card removal lock' }
+        @{ Id = 'svc.stisvc'; Service = 'stisvc'; Value = 4; Why = 'BREAKS scanners and some cameras' }
+        @{ Id = 'svc.icssvc'; Service = 'icssvc'; Value = 4; Why = 'BREAKS mobile hotspot' }
+        @{ Id = 'svc.SEMgrSvc'; Service = 'SEMgrSvc'; Value = 4; Why = 'BREAKS NFC payments' }
+        @{ Id = 'svc.WalletService'; Service = 'WalletService'; Value = 4; Why = 'BREAKS Wallet' }
+        @{ Id = 'svc.SmsRouter'; Service = 'SmsRouter'; Value = 4; Why = 'BREAKS SMS routing' }
+        @{ Id = 'svc.autotimesvc'; Service = 'autotimesvc'; Value = 4; Why = 'BREAKS time sync from mobile networks' }
+        @{ Id = 'svc.WpcMonSvc'; Service = 'WpcMonSvc'; Value = 4; Why = 'BREAKS parental controls' }
+        @{ Id = 'svc.MixedRealityOpenXRSvc'; Service = 'MixedRealityOpenXRSvc'; Value = 4; Why = 'BREAKS Windows Mixed Reality' }
+        @{ Id = 'svc.perceptionsimulation'; Service = 'perceptionsimulation'; Value = 4; Why = 'BREAKS Mixed Reality simulation' }
+        @{ Id = 'svc.PcaSvc'; Service = 'PcaSvc'; Value = 4; Why = 'No compatibility warnings for old programs' }
+        @{ Id = 'svc.diagsvc'; Service = 'diagsvc'; Value = 4; Why = 'BREAKS some troubleshooters' }
+        @{ Id = 'svc.diagnosticshub.standardcollector.service'; Service = 'diagnosticshub.standardcollector.service'; Value = 4; Why = 'BREAKS Visual Studio profiling' }
+        @{ Id = 'svc.InventorySvc'; Service = 'InventorySvc'; Value = 4; Why = 'No compatibility inventory' }
+        @{ Id = 'svc.SSDPSRV'; Service = 'SSDPSRV'; Value = 4; Why = 'BREAKS casting and network device discovery' }
+        @{ Id = 'svc.upnphost'; Service = 'upnphost'; Value = 4; Why = 'BREAKS UPnP device hosting' }
+        @{ Id = 'svc.fdPHost'; Service = 'fdPHost'; Value = 4; Why = 'BREAKS seeing other PCs on the network' }
+        @{ Id = 'svc.FDResPub'; Service = 'FDResPub'; Value = 4; Why = 'BREAKS other PCs seeing this one' }
+        @{ Id = 'svc.LanmanServer'; Service = 'LanmanServer'; Value = 4; Why = 'BREAKS sharing files and printers FROM this PC' }
+        @{ Id = 'svc.SessionEnv'; Service = 'SessionEnv'; Value = 4; Why = 'BREAKS Remote Desktop into this PC' }
+        @{ Id = 'svc.TermService'; Service = 'TermService'; Value = 4; Why = 'BREAKS Remote Desktop into this PC' }
+        @{ Id = 'svc.UmRdpService'; Service = 'UmRdpService'; Value = 4; Why = 'BREAKS Remote Desktop device redirection' }
+        @{ Id = 'svc.AssignedAccessManagerSvc'; Service = 'AssignedAccessManagerSvc'; Value = 4; Why = 'BREAKS kiosk mode' }
+    )
+
+    # Extra apps offered by -RemoveBloat on this branch, on top of Bloat.
+    ExtremeBloat = @(
+        'Microsoft.ZuneMusic', 'Microsoft.ZuneVideo', 'Microsoft.WindowsAlarms', 'Microsoft.WindowsSoundRecorder',
+        'Microsoft.MicrosoftStickyNotes', 'microsoft.windowscommunicationsapps', 'Microsoft.OutlookForWindows', 'MSTeams',
+        'MicrosoftTeams', 'Microsoft.YourPhone', 'MicrosoftWindows.CrossDevice', 'Microsoft.GamingApp',
+        'Microsoft.XboxApp', 'Microsoft.Xbox.TCUI', 'Microsoft.XboxSpeechToTextOverlay', 'Microsoft.BingFinance',
+        'Microsoft.BingSports', 'Microsoft.OneConnect', 'Microsoft.Wallet', 'Microsoft.Print3D',
+        'Microsoft.MSPaint', 'Microsoft.Office.OneNote', 'MicrosoftWindows.Client.WebExperience', 'Microsoft.WidgetsPlatformRuntime',
+        'Microsoft.StartExperiencesApp', 'king.com.CandyCrushSaga', 'king.com.CandyCrushSodaSaga', 'BytedancePte.Ltd.TikTok',
+        'FACEBOOK.FACEBOOK', 'Facebook.InstagramBeta', '7EE7776C.LinkedInforWindows', 'AmazonVideo.PrimeVideo',
+        '4DF9E0F8.Netflix', 'Disney.37853FC22B2CE'
+    )
+
     # Optional, only with -RemoveBloat. Removal deletes app data; reinstall from Microsoft Store.
     Bloat = @(
         'Microsoft.BingNews', 'Microsoft.BingWeather', 'Microsoft.MicrosoftSolitaireCollection',

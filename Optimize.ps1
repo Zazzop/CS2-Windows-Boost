@@ -6,15 +6,17 @@
   .\Optimize.ps1                              # interactive menu
   .\Optimize.ps1 -Profile Safe -DryRun        # preview, changes nothing
   .\Optimize.ps1 -Profile Aggressive
+  .\Optimize.ps1 -Profile Extreme             # gaming-only PCs, asks you to type EXTREME
   .\Optimize.ps1 -Restore                     # undo everything
 #>
 [CmdletBinding()]
 param(
-    [ValidateSet('Safe', 'Aggressive')][string]$Profile,
+    [ValidateSet('Safe', 'Aggressive', 'Extreme')][string]$Profile,
     [switch]$DryRun,
     [switch]$Restore,
     [switch]$Startup,
     [switch]$RemoveBloat,
+    [switch]$RemoveOneDrive,
     [switch]$Status
 )
 $ErrorActionPreference = 'Stop'
@@ -46,12 +48,17 @@ function Show-Status {
 function Invoke-Profile([string]$Name, [bool]$Preview) {
     if (-not $Preview) {
         Assert-Admin
+        if ($Name -eq 'Extreme') {
+            Write-Host 'Extreme is for gaming-only PCs. It turns off remote desktop, file sharing, OneDrive sync, scanners, smart cards and more.' -ForegroundColor Yellow
+            if ((Read-Host 'Type EXTREME to continue') -cne 'EXTREME') { Write-Host 'Cancelled.'; return }
+        }
         try { Checkpoint-Computer -Description 'CS2 Windows Boost' -RestorePointType MODIFY_SETTINGS -WarningAction SilentlyContinue }
         catch { Write-Warning "No system restore point: $($_.Exception.Message) The script's own backup still works." }
     }
     $results = @(Invoke-Tweaks -Tweaks (Get-Tweaks -Profile $Name) -StatePath $StatePath -DryRun:$Preview)
     $results += Disable-Tasks -Tasks (Get-Manifest).Tasks -StatePath $StatePath -DryRun:$Preview
-    $results += Set-HighPerformancePlan -StatePath $StatePath -DryRun:$Preview
+    if ($Name -eq 'Extreme') { $results += New-LowLatencyPlan -StatePath $StatePath -DryRun:$Preview }
+    else { $results += Set-HighPerformancePlan -StatePath $StatePath -DryRun:$Preview }
     $results | Format-Table Id, Status, Why -AutoSize -Wrap | Out-Host
     if (-not $Preview) { Write-Host "Done. Backup: $StatePath`nRestart Windows for service changes to take effect." -ForegroundColor Green }
 }
@@ -59,7 +66,7 @@ function Invoke-Profile([string]$Name, [bool]$Preview) {
 function Invoke-Restore {
     Assert-Admin
     if (-not (Test-Path $StatePath)) { Write-Host 'Nothing to restore.'; return }
-    Restore-Tweaks -Tweaks (Get-Tweaks -Profile Aggressive) -Tasks (Get-Manifest).Tasks -StatePath $StatePath | Format-Table -AutoSize | Out-Host
+    Restore-Tweaks -Tweaks (Get-Tweaks -Profile Extreme) -Tasks (Get-Manifest).Tasks -StatePath $StatePath | Format-Table -AutoSize | Out-Host
     Write-Host 'Restart Windows to finish. Removed Store apps must be reinstalled from Microsoft Store.' -ForegroundColor Green
 }
 
@@ -81,7 +88,8 @@ function Invoke-Startup {
 
 function Invoke-Bloat {
     Assert-Admin
-    $found = @((Get-Manifest).Bloat | ForEach-Object { Get-AppxPackage -Name $_ })
+    $manifest = Get-Manifest
+    $found = @($manifest.Bloat + $manifest.ExtremeBloat | ForEach-Object { Get-AppxPackage -Name $_ })
     if (-not $found.Count) { Write-Host 'None of the listed apps are installed.'; return }
     $found.Name | Out-Host
     Write-Host "`nRemoval deletes each app's data. -Restore does NOT bring them back (reinstall from Microsoft Store)."
@@ -92,22 +100,45 @@ function Invoke-Bloat {
     }
 }
 
+# Uninstalls the OneDrive program. Files stay on disk and online; reinstall from microsoft.com.
+function Invoke-RemoveOneDrive {
+    Assert-Admin
+    $setup = @("$env:SystemRoot\System32\OneDriveSetup.exe", "$env:SystemRoot\SysWOW64\OneDriveSetup.exe",
+        "$env:ProgramFiles\Microsoft OneDrive\*\OneDriveSetup.exe", "$env:LOCALAPPDATA\Microsoft\OneDrive\*\OneDriveSetup.exe") |
+        ForEach-Object { Get-Item $_ -ErrorAction SilentlyContinue } | Select-Object -First 1
+    if (-not $setup) { Write-Host 'OneDrive installer not found.'; return }
+    $redirected = 'Desktop', 'MyDocuments', 'MyPictures' |
+        Where-Object { $env:OneDrive -and [Environment]::GetFolderPath($_) -like "$env:OneDrive*" }
+    if ($redirected) {
+        Write-Warning "Your $($redirected -join ', ') folders live inside OneDrive. Turn off OneDrive folder backup first, then try again."
+        return
+    }
+    Write-Host 'Online-only files will no longer open from this PC. -Restore does NOT reinstall OneDrive.'
+    if ((Read-Host 'Type YES to uninstall OneDrive') -cne 'YES') { return }
+    Get-Process OneDrive -ErrorAction SilentlyContinue | Stop-Process -Force
+    Start-Process $setup.FullName -ArgumentList '/uninstall' -Wait
+    Write-Host 'OneDrive uninstall finished.'
+}
+
 if ($Status) { Show-Status; return }
 if ($Restore) { Invoke-Restore; return }
 if ($Profile) { Invoke-Profile $Profile $DryRun.IsPresent }
 if ($Startup) { Invoke-Startup }
 if ($RemoveBloat) { Invoke-Bloat }
-if ($Profile -or $Startup -or $RemoveBloat) { return }
+if ($RemoveOneDrive) { Invoke-RemoveOneDrive }
+if ($Profile -or $Startup -or $RemoveBloat -or $RemoveOneDrive) { return }
 
 while ($true) {
-    Write-Host "`n=== CS2 Windows Boost ===" -ForegroundColor Cyan
+    Write-Host "`n=== CS2 Windows Boost - EXTREME edition ===" -ForegroundColor Cyan
     Show-Status
     Write-Host @'
 
  1) Preview Safe profile          5) Choose startup programs to disable
  2) Apply Safe profile            6) Remove preinstalled apps (not auto-restorable)
  3) Preview Aggressive profile    7) Restore everything
- 4) Apply Aggressive profile      0) Exit
+ 4) Apply Aggressive profile
+ 8) Preview Extreme profile       9) Apply Extreme profile (gaming-only PCs)
+10) Uninstall OneDrive            0) Exit
 '@
     try {
         switch (Read-Host 'Choice') {
@@ -118,6 +149,9 @@ while ($true) {
             '5' { Invoke-Startup }
             '6' { Invoke-Bloat }
             '7' { Invoke-Restore }
+            '8' { Invoke-Profile Extreme $true }
+            '9' { Invoke-Profile Extreme $false }
+            '10' { Invoke-RemoveOneDrive }
             '0' { return }
         }
     } catch { Write-Host $_.Exception.Message -ForegroundColor Red }

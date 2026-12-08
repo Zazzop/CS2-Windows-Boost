@@ -3,13 +3,13 @@ $root = Split-Path $PSScriptRoot -Parent
 Import-Module (Join-Path $root 'src\CS2Boost.psm1') -Force
 
 Describe 'Tweak manifest safety' {
-    $tweaks = Get-Tweaks -Profile Aggressive
+    $tweaks = Get-Tweaks -Profile Extreme
 
     It 'never touches FACEIT requirements, Defender, updates, firewall, audio or boot settings' {
         $forbidden = 'DeviceGuard|HypervisorEnforcedCodeIntegrity|CredentialGuard|SecureBoot|\\TPM|IOMMU|Hypervisor|' +
             'Windows Defender|WinDefend|WdNisSvc|SecurityHealth|wscsvc|\\Sense\b|mpssvc|\\BFE\b|FirewallPolicy|' +
             'wuauserv|UsoSvc|\\BITS\b|DoSvc|WindowsUpdate|Audiosrv|AudioEndpointBuilder|Dnscache|\\Dhcp\b|' +
-            'SysMain|PagingFiles|EnableLUA|SmartScreen|UCPD'
+            'SysMain|PagingFiles|EnableLUA|SmartScreen|UCPD|wlidsvc|Winmgmt|RpcSs|EventLog|\\Schedule\b|AppXSVC|ClipSVC|InstallService|CryptSvc|KeyIso|VaultSvc|Wcmsvc|NlaSvc|netprofm|WlanSvc|PlugPlay|bthserv'
         $hits = $tweaks | Where-Object { "$($_.Path)\$($_.Name)" -match $forbidden }
         ($hits | ForEach-Object { $_.Id }) -join ',' | Should BeNullOrEmpty
     }
@@ -20,10 +20,18 @@ Describe 'Tweak manifest safety' {
         @($bad).Count | Should Be 0
     }
 
-    It 'makes Aggressive a strict superset of Safe' {
+    It 'builds each profile on top of the previous one' {
         $safe = Get-Tweaks -Profile Safe
-        $safe.Count | Should BeLessThan $tweaks.Count
-        @($safe | Where-Object { $tweaks.Id -notcontains $_.Id }).Count | Should Be 0
+        $aggressive = Get-Tweaks -Profile Aggressive
+        $safe.Count | Should BeLessThan $aggressive.Count
+        $aggressive.Count | Should BeLessThan $tweaks.Count
+        @($safe | Where-Object { $aggressive.Id -notcontains $_.Id }).Count | Should Be 0
+        @($aggressive | Where-Object { $tweaks.Id -notcontains $_.Id }).Count | Should Be 0
+    }
+
+    It 'never removes the Store, security, runtime or Xbox identity apps' {
+        $m = Get-Manifest
+        @($m.Bloat + $m.ExtremeBloat | Where-Object { $_ -match 'WindowsStore|StorePurchase|SecHealth|VCLibs|UI\.Xaml|WindowsAppRuntime|DesktopAppInstaller|XboxIdentity|XboxGamingOverlay|NVIDIA|AMD|Realtek|Extension' }).Count | Should Be 0
     }
 }
 
@@ -215,5 +223,61 @@ Describe 'Scheduled tasks' {
         $all = (Get-Manifest).Tasks
         $all.Count | Should BeGreaterThan 0
         @($all | Where-Object { $_ -match 'Defender|WindowsUpdate|UpdateOrchestrator|Servicing|SystemRestore|TPM|BitLocker' }).Count | Should Be 0
+    }
+}
+
+Describe 'CS2 GPU preference' {
+    It 'finds cs2.exe in a second Steam library' {
+        $root = Join-Path $env:TEMP "cs2boost-steam-$PID"
+        $library = Join-Path $root 'Library'
+        $exe = Join-Path $library 'steamapps\common\Counter-Strike Global Offensive\game\bin\win64\cs2.exe'
+        New-Item -ItemType File $exe -Force | Out-Null
+        New-Item -ItemType Directory (Join-Path $root 'steamapps') -Force | Out-Null
+        "`"libraryfolders`" { `"1`" { `"path`" `"$($library.Replace('\','\\'))`" } }" |
+            Set-Content (Join-Path $root 'steamapps\libraryfolders.vdf')
+        Get-Cs2Exe -SteamPath $root | Should Be $exe
+        Remove-Item $root -Recurse -Force
+    }
+
+    It 'returns nothing without Steam' {
+        Get-Cs2Exe -SteamPath 'C:
+o-such-steam' | Should BeNullOrEmpty
+    }
+}
+
+Describe 'Low latency power plan' {
+    $state = Join-Path $env:TEMP "cs2boost-power-$PID.json"
+    $old = '11111111-1111-1111-1111-111111111111'
+    $new = '22222222-2222-2222-2222-222222222222'
+
+    BeforeEach {
+        Remove-Item $state -Force -ErrorAction SilentlyContinue
+        Mock -ModuleName CS2Boost Invoke-PowerCfg {
+            switch ($Arguments[0]) {
+                '/getactivescheme' { 'Power Scheme GUID: 11111111-1111-1111-1111-111111111111  (Balanced)' }
+                '/duplicatescheme' { 'Power Scheme GUID: 22222222-2222-2222-2222-222222222222  (Balanced)' }
+                '/list' { 'Power Scheme GUID: 22222222-2222-2222-2222-222222222222  (CS2 Boost)' }
+            }
+        }
+    }
+    AfterEach { Remove-Item $state -Force -ErrorAction SilentlyContinue }
+
+    It 'works on a copy of the current plan and only changes plugged-in values' {
+        (New-LowLatencyPlan -StatePath $state).Status | Should Be 'Applied'
+        Assert-MockCalled -ModuleName CS2Boost Invoke-PowerCfg -Scope It -ParameterFilter { $Arguments[0] -eq '/setactive' -and $Arguments[1] -eq '22222222-2222-2222-2222-222222222222' }
+        Assert-MockCalled -ModuleName CS2Boost Invoke-PowerCfg -Scope It -Times 0 -ParameterFilter { $Arguments[0] -eq '/setdcvalueindex' }
+    }
+
+    It 'creates only one copy when applied twice' {
+        New-LowLatencyPlan -StatePath $state | Out-Null
+        (New-LowLatencyPlan -StatePath $state).Status | Should Be 'AlreadySet'
+        Assert-MockCalled -ModuleName CS2Boost Invoke-PowerCfg -Scope It -Times 1 -Exactly -ParameterFilter { $Arguments[0] -eq '/duplicatescheme' }
+    }
+
+    It 'goes back to the old plan and deletes the copy' {
+        New-LowLatencyPlan -StatePath $state | Out-Null
+        Restore-Tweaks -Tweaks @() -StatePath $state | Out-Null
+        Assert-MockCalled -ModuleName CS2Boost Invoke-PowerCfg -Scope It -ParameterFilter { $Arguments[0] -eq '/setactive' -and $Arguments[1] -eq '11111111-1111-1111-1111-111111111111' }
+        Assert-MockCalled -ModuleName CS2Boost Invoke-PowerCfg -Scope It -ParameterFilter { $Arguments[0] -eq '/delete' -and $Arguments[1] -eq '22222222-2222-2222-2222-222222222222' }
     }
 }

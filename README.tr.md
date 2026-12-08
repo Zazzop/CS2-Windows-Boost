@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🎯 CS2 Windows Boost
+# 🔥 CS2 Windows Boost · Extreme
 
 **Windows'ta daha az çöp, Counter-Strike 2'ye daha çok yer.**
 
@@ -11,12 +11,57 @@
 
 [English](README.md) · **Türkçe**
 
-| [🚀<br>Kurulum](#install) | [🧹<br>Neleri kapatır](#debloat) | [🎮<br>Oyun modu](#session) | [⚙️<br>CS2 ayarları](#cs2) | [🟩<br>NVIDIA](#driver) | [📊<br>Benchmark](#bench) | [↩️<br>Geri al](#undo) |
-|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| [🔥<br>Extreme](#extreme) | [🚀<br>Kurulum](#install) | [🧹<br>Neleri kapatır](#debloat) | [🎮<br>Oyun modu](#session) | [⚙️<br>CS2 ayarları](#cs2) | [🟩<br>NVIDIA](#driver) | [📊<br>Benchmark](#bench) | [↩️<br>Geri al](#undo) |
+|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 
 </div>
 
 ---
+
+<a id="extreme"></a>
+## 🔥 Bu sürümde farklı olan
+
+Bu `extreme` dalı, **yalnızca oyun için kullanılan** bilgisayarlar içindir. İş veya okul bilgisayarında kullanma. Daha sakin sürüm [`main`](https://github.com/Zazzop/CS2-Windows-Boost/tree/main) dalında.
+
+Menüde **9**, Aggressive'deki her şeye ek olarak aşağıdakileri uygular ve önce `EXTREME` yazmanı ister. Antivirüs, Windows Update, Memory Integrity ve Secure Boot **yine açık kalır**.
+
+### ⚡ Input lag ve performans
+
+| Değişiklik | Ne kadar eminiz? |
+|---|---|
+| 🔌 USB ve PCIe güç tasarrufu kapalı, işlemci tam hızda (yeni güç planı, yalnız prize takılıyken) | ✅ Gerçek ayarlar; CS2'de gecikme ölçümü yok. Daha fazla ısı ve fan sesi |
+| 🐢 Windows güç kısıtlaması kapalı | ✅ Gerçek ayar; CS2 ölçümü yok |
+| 🎮 CS2 güçlü ekran kartına sabitlenir (çift kartlı laptoplar) | ✅ Yalnız CS2 zayıf kartta çalışıyorsa işe yarar |
+| 🕹️ Game Mode açık | ➖ Ölçülen fark gürültü düzeyinde |
+| 🎚️ Ön plan önceliği, multimedya ve ağ kısıtlaması | ❔ Kanıtlanmamış, ayar rehberlerinde popüler |
+| 🖱️ NVIDIA Reflex (oyun içinden aç) | ✅ Rakamı olan tek madde: RTX 3060'ta 16 → 11 ms (NVIDIA verisi) |
+
+<details>
+<summary>🔴 <b>Çalışmayacak olanlar</b> · mutlaka oku</summary>
+
+| Kapatılan | Kaybettiğin |
+|---|---|
+| 🖥️ Uzak Masaüstü | Bu bilgisayara uzaktan bağlanılamaz |
+| 📁 Dosya ve yazıcı paylaşımı | Diğer bilgisayarlar paylaşılan klasörlerini açamaz |
+| 📡 Ağ keşfi, yansıtma, hotspot | Diğer cihazları görme, TV'ye yansıtma, internet paylaşma |
+| ☁️ OneDrive eşitlemesi | Dosyalar eşitlenmez |
+| 📋 Yakınla paylaşım, cihazlar arası pano | Telefon ve PC arası aktarım |
+| 💡 Sensörler | Laptopta otomatik parlaklık ve ekran döndürme |
+| 🪪 Akıllı kart, 🖨️ tarayıcı, 👪 aile denetimi | Bu özellikler |
+
+</details>
+
+<details>
+<summary>🗑️ <b>Bloatware temizliği</b> · menüde 6 ve 10</summary>
+
+Menüde **6**, aralarında Teams, Outlook, Telefon Bağlantısı, Medya Oynatıcı, Widget'lar, Xbox uygulamaları (Game Pass bozulur), Candy Crush, TikTok ve Netflix bulunan 54 hazır uygulamayı tarar. Bulduklarını listeler ve sorar. Store, güvenlik uygulaması, sürücü panelleri ve oyun bileşenleri korunur.
+
+Menüde **10** OneDrive'ı kaldırır. Masaüstü, Belgeler veya Resimler klasörlerin OneDrive içindeyse bunu reddeder.
+
+Kaldırılan uygulamalar ve OneDrive menü 7 ile geri **gelmez**.
+</details>
+
+> ⚠️ Gerçek bir bilgisayarda uçtan uca henüz denenmedi. Önce yedek bir PC'de veya sanal makinede dene. Geri almak için **bu sürümün** menüsünde **7**.
 
 <a id="install"></a>
 ## 🚀 Kurulum
@@ -24,7 +69,7 @@
 [Git](https://git-scm.com/download/win) kuruluyken **PowerShell** aç ve bu tek satırı yapıştır:
 
 ```powershell
-git clone https://github.com/Zazzop/CS2-Windows-Boost; .\CS2-Windows-Boost\Run.bat
+git clone -b extreme https://github.com/Zazzop/CS2-Windows-Boost CS2-Boost-Extreme; .\CS2-Boost-Extreme\Run.bat
 ```
 
 Yönetici izni sorulunca **Evet** de. Bir menü açılır, sen seçmeden hiçbir şey değişmez:
@@ -35,6 +80,8 @@ Yönetici izni sorulunca **Evet** de. Bir menü açılır, sen seçmeden hiçbir
 | **2** | 🟢 Safe: gereksizleri kapatır, eksikliğini hissetmezsin |
 | **4** | 🔴 Aggressive: daha fazlasını kapatır, bazı Windows özellikleri çalışmaz |
 | **7** | ↩️ Her şeyi geri getirir |
+| **8** / **9** | 🔥 **Extreme** önizleme / uygulama |
+| **10** | ☁️ OneDrive'ı kaldırır |
 
 Sonra **bilgisayarı yeniden başlat**.
 
@@ -220,7 +267,7 @@ Set-ExecutionPolicy -Scope Process Bypass
 
 **İzin penceresi başka bir hesabın şifresini istedi.** O zaman kişisel ayarlar o hesaba uygulanır. Yönetici hesabıyla oturum aç.
 
-**Nasıl güncellerim?** `git -C CS2-Windows-Boost pull`
+**Nasıl güncellerim?** `git -C CS2-Boost-Extreme pull`
 
 </details>
 
