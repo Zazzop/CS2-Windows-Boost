@@ -11,17 +11,30 @@
 
 [English](README.md) · **Türkçe**
 
-| [🔥<br>Extreme](#extreme) | [🚀<br>Kurulum](#install) | [🧹<br>Neleri kapatır](#debloat) | [🎮<br>Oyun modu](#session) | [⚙️<br>CS2 ayarları](#cs2) | [🟩<br>NVIDIA](#driver) | [📊<br>Benchmark](#bench) | [↩️<br>Geri al](#undo) |
-|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| [🖱️<br>GUI](#gui) | [🔥<br>Extreme](#extreme) | [🚀<br>Kurulum](#install) | [🧹<br>Neleri kapatır](#debloat) | [🎮<br>Oyun modu](#session) | [⚙️<br>CS2 ayarları](#cs2) | [🟩<br>NVIDIA](#driver) | [📊<br>Benchmark](#bench) | [↩️<br>Geri al](#undo) |
+|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 
 </div>
 
 ---
 
+<a id="gui"></a>
+## 🖱️ GUI sürümü
+
+Bu `gui` dalı: her şey tek ve basit bir pencerede. Komut yazmak, menü yok.
+
+<p align="center"><img src="assets/gui-tr.png" alt="CS2 Windows Boost penceresi" width="720"></p>
+
+1. [Kurulum komutunu](#install) yapıştır ya da **`GUI.bat`** dosyasına çift tıkla, **Evet** de
+2. **Safe**, **Aggressive** veya **Extreme** kartına tıkla
+3. Neyin değişeceğini görmek için **Önizle**, sonra **Uygula**; sorduğunda yeniden başlat
+
+Üstteki kart FACEIT'in istediklerini (Secure Boot, TPM, Memory Integrity) ve CS2, FACEIT, TeamSpeak servislerinin sağlıklı olup olmadığını gösterir: yeşil iyi, kırmızı ilgilenmen gereken bir şey. **Her şeyi geri al** hepsini eski haline getirir. Pencere Windows dilini takip eder (Türkçe veya İngilizce).
+
 <a id="extreme"></a>
 ## 🔥 Bu sürümde farklı olan
 
-Bu `extreme` dalı, **yalnızca oyun için kullanılan** bilgisayarlar içindir. İş veya okul bilgisayarında kullanma. Daha sakin sürüm [`main`](https://github.com/Zazzop/CS2-Windows-Boost/tree/main) dalında.
+**Extreme** seviyesi **yalnızca oyun için kullanılan** bilgisayarlar içindir. İş veya okul bilgisayarında kullanma. Daha sakin sürüm [`main`](https://github.com/Zazzop/CS2-Windows-Boost/tree/main) dalında.
 
 Menüde **9**, Aggressive'deki her şeye ek olarak aşağıdakileri uygular ve önce `EXTREME` yazmanı ister. Antivirüs, Windows Update, Memory Integrity ve Secure Boot **yine açık kalır**.
 
@@ -86,15 +99,15 @@ Kaldırılan uygulamalar ve OneDrive menü 7 ile geri **gelmez**.
 **Yol 1 · tek komut, Git gerekmez.** **PowerShell**'i aç (Başlat → `PowerShell` yaz) ve yapıştır:
 
 ```powershell
-iwr https://github.com/Zazzop/CS2-Windows-Boost/archive/refs/heads/extreme.zip -UseBasicParsing -OutFile $env:TEMP\cs2boost.zip; Expand-Archive $env:TEMP\cs2boost.zip $env:USERPROFILE\CS2-Boost-Extreme -Force; & "$env:USERPROFILE\CS2-Boost-Extreme\CS2-Windows-Boost-extreme\Run.bat"
+iwr https://github.com/Zazzop/CS2-Windows-Boost/archive/refs/heads/gui.zip -UseBasicParsing -OutFile $env:TEMP\cs2boost.zip; Expand-Archive $env:TEMP\cs2boost.zip $env:USERPROFILE\CS2-Boost-GUI -Force; & "$env:USERPROFILE\CS2-Boost-GUI\CS2-Windows-Boost-gui\GUI.bat"
 ```
 
-Projeyi `%USERPROFILE%\CS2-Boost-Extreme` klasörüne indirir ve açar. Güncellemek için aynı satırı tekrar çalıştır.
+Projeyi `%USERPROFILE%\CS2-Boost-GUI` klasörüne indirir ve açar. Güncellemek için aynı satırı tekrar çalıştır.
 
-**Yol 2 · tek tık.** [![ZIP indir](https://img.shields.io/badge/%E2%AC%87%EF%B8%8F-Download%20ZIP-FF5500?style=for-the-badge&labelColor=0d1117)](https://github.com/Zazzop/CS2-Windows-Boost/archive/refs/heads/extreme.zip)
-Sonra ZIP'e sağ tıkla → **Özellikler** → **Engellemeyi kaldır** → klasöre çıkar → **`Run.bat`** dosyasına çift tıkla.
+**Yol 2 · tek tık.** [![ZIP indir](https://img.shields.io/badge/%E2%AC%87%EF%B8%8F-Download%20ZIP-FF5500?style=for-the-badge&labelColor=0d1117)](https://github.com/Zazzop/CS2-Windows-Boost/archive/refs/heads/gui.zip)
+Sonra ZIP'e sağ tıkla → **Özellikler** → **Engellemeyi kaldır** → klasöre çıkar → **`GUI.bat`** dosyasına çift tıkla.
 
-Yönetici izni sorulunca **Evet** de. Bir menü açılır, sen seçmeden hiçbir şey değişmez:
+Yönetici izni sorulunca **Evet** de, yukarıdaki pencere açılır. Yazıyla çalışmayı mı seversin? `Run.bat` eski menüyü açmaya devam eder; sen seçmeden hiçbir şey değişmez:
 
 | Tuş | Ne olur |
 |:-:|---|
@@ -111,7 +124,7 @@ Sonra **bilgisayarı yeniden başlat**.
 <summary>🐙 Git varsa: clone ile kur</summary>
 
 ```powershell
-git clone -b extreme https://github.com/Zazzop/CS2-Windows-Boost CS2-Boost-Extreme; .\CS2-Boost-Extreme\Run.bat
+git clone -b gui https://github.com/Zazzop/CS2-Windows-Boost CS2-Boost-GUI; .\CS2-Boost-GUI\GUI.bat
 ```
 
 </details>

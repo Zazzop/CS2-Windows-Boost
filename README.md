@@ -11,17 +11,30 @@
 
 **English** · [Türkçe](README.tr.md)
 
-| [🔥<br>Extreme](#extreme) | [🚀<br>Install](#install) | [🧹<br>What it turns off](#debloat) | [🎮<br>Game mode](#session) | [⚙️<br>CS2 settings](#cs2) | [🟩<br>NVIDIA](#driver) | [📊<br>Benchmarks](#bench) | [↩️<br>Undo](#undo) |
-|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| [🖱️<br>GUI](#gui) | [🔥<br>Extreme](#extreme) | [🚀<br>Install](#install) | [🧹<br>What it turns off](#debloat) | [🎮<br>Game mode](#session) | [⚙️<br>CS2 settings](#cs2) | [🟩<br>NVIDIA](#driver) | [📊<br>Benchmarks](#bench) | [↩️<br>Undo](#undo) |
+|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 
 </div>
 
 ---
 
+<a id="gui"></a>
+## 🖱️ GUI edition
+
+This is the `gui` branch: everything in one simple window. No typing, no menus.
+
+<p align="center"><img src="assets/gui-en.png" alt="CS2 Windows Boost window" width="720"></p>
+
+1. Paste the [install command](#install), or double-click **`GUI.bat`**, and click **Yes**
+2. Click **Safe**, **Aggressive** or **Extreme**
+3. Click **Preview** to see what changes, then **Apply**, and restart when it asks
+
+The top card shows what FACEIT needs (Secure Boot, TPM, Memory Integrity) and whether the services for CS2, FACEIT and TeamSpeak are healthy: green is good, red needs attention. **Undo everything** puts it all back. The window follows your Windows language (English or Turkish).
+
 <a id="extreme"></a>
 ## 🔥 What is different in this edition
 
-This is the `extreme` branch, for **gaming-only PCs**. Do not use it on a work or school computer. The calmer version is on [`main`](https://github.com/Zazzop/CS2-Windows-Boost/tree/main).
+The **Extreme** level is for **gaming-only PCs**. Do not use it on a work or school computer. The calmer version is on [`main`](https://github.com/Zazzop/CS2-Windows-Boost/tree/main).
 
 Menu **9** applies everything in Aggressive plus the items below, and asks you to type `EXTREME` first. Antivirus, Windows Update, Memory Integrity and Secure Boot **still stay on**.
 
@@ -86,15 +99,15 @@ Removed apps and OneDrive are **not** restored by menu 7.
 **Option 1 · one command, no Git needed.** Open **PowerShell** (Start → type `PowerShell`) and paste:
 
 ```powershell
-iwr https://github.com/Zazzop/CS2-Windows-Boost/archive/refs/heads/extreme.zip -UseBasicParsing -OutFile $env:TEMP\cs2boost.zip; Expand-Archive $env:TEMP\cs2boost.zip $env:USERPROFILE\CS2-Boost-Extreme -Force; & "$env:USERPROFILE\CS2-Boost-Extreme\CS2-Windows-Boost-extreme\Run.bat"
+iwr https://github.com/Zazzop/CS2-Windows-Boost/archive/refs/heads/gui.zip -UseBasicParsing -OutFile $env:TEMP\cs2boost.zip; Expand-Archive $env:TEMP\cs2boost.zip $env:USERPROFILE\CS2-Boost-GUI -Force; & "$env:USERPROFILE\CS2-Boost-GUI\CS2-Windows-Boost-gui\GUI.bat"
 ```
 
-It downloads the project to `%USERPROFILE%\CS2-Boost-Extreme` and opens it. Run the same line again to update.
+It downloads the project to `%USERPROFILE%\CS2-Boost-GUI` and opens it. Run the same line again to update.
 
-**Option 2 · one click.** [![Download ZIP](https://img.shields.io/badge/%E2%AC%87%EF%B8%8F-Download%20ZIP-FF5500?style=for-the-badge&labelColor=0d1117)](https://github.com/Zazzop/CS2-Windows-Boost/archive/refs/heads/extreme.zip)
-Then right-click the ZIP → **Properties** → tick **Unblock** → extract → double-click **`Run.bat`**.
+**Option 2 · one click.** [![Download ZIP](https://img.shields.io/badge/%E2%AC%87%EF%B8%8F-Download%20ZIP-FF5500?style=for-the-badge&labelColor=0d1117)](https://github.com/Zazzop/CS2-Windows-Boost/archive/refs/heads/gui.zip)
+Then right-click the ZIP → **Properties** → tick **Unblock** → extract → double-click **`GUI.bat`**.
 
-Click **Yes** on the administrator prompt. A menu opens, and nothing changes until you choose:
+Click **Yes** on the administrator prompt and the window above opens. Prefer text? `Run.bat` still opens the old menu, and nothing changes until you choose:
 
 | Press | What happens |
 |:-:|---|
@@ -111,7 +124,7 @@ Then **restart your PC**.
 <summary>🐙 Have Git? Clone instead</summary>
 
 ```powershell
-git clone -b extreme https://github.com/Zazzop/CS2-Windows-Boost CS2-Boost-Extreme; .\CS2-Boost-Extreme\Run.bat
+git clone -b gui https://github.com/Zazzop/CS2-Windows-Boost CS2-Boost-GUI; .\CS2-Boost-GUI\GUI.bat
 ```
 
 </details>

@@ -9,6 +9,6 @@
     <line x1="110" y1="38" x2="110" y2="70"/><line x1="110" y1="130" x2="110" y2="162"/><line x1="48" y1="100" x2="80" y2="100"/><line x1="140" y1="100" x2="172" y2="100"/></g>
   <circle cx="110" cy="100" r="6" fill="#ff5500"/>
   <text x="210" y="92" font-size="54" font-weight="800" fill="#f0f6fc">CS2 <tspan fill="url(#accent)">WINDOWS BOOST</tspan></text>
-  <text x="212" y="134" font-size="22" fill="#8b949e">Extreme edition · LTSC-style Windows for CS2</text>
-  <rect x="660" y="34" rx="8" width="122" height="32" fill="#ff5500"/><text x="672" y="57" font-size="18" font-weight="700" fill="#0d1117">EXTREME</text>
+  <text x="212" y="134" font-size="22" fill="#8b949e">GUI edition · one window, big buttons</text>
+  <rect x="660" y="34" rx="8" width="66" height="32" fill="#ff5500"/><text x="672" y="57" font-size="18" font-weight="700" fill="#0d1117">GUI</text>
 </svg>

@@ -309,3 +309,58 @@ Describe 'LTSC mode keeps games and voice working' {
         $problems[0].Service | Should Be 'Audiosrv'
     }
 }
+
+Describe 'Shared actions used by the menu and the GUI' {
+    $state = Join-Path $env:TEMP "cs2boost-gui-$PID.json"
+    AfterEach { Remove-Item $state -Force -ErrorAction SilentlyContinue }
+
+    It 'previews a whole profile without writing anything' {
+        $r = @(Invoke-OptimizeProfile -Profile Extreme -StatePath $state -DryRun)
+        $r.Count | Should BeGreaterThan 100
+        ($r.Id -contains 'power.lowlatency') | Should Be $true
+        @($r | Where-Object { $_.Status -eq 'Applied' }).Count | Should Be 0
+        Test-Path $state | Should Be $false
+    }
+
+    It 'uses the normal power plan step outside Extreme' {
+        $r = @(Invoke-OptimizeProfile -Profile Safe -StatePath $state -DryRun)
+        ($r.Id -contains 'power.plan') | Should Be $true
+        ($r.Id -contains 'power.lowlatency') | Should Be $false
+    }
+
+    It 'summarises results for people' {
+        $r = @(
+            [pscustomobject]@{ Status = 'Applied' }, [pscustomobject]@{ Status = 'WouldApply' },
+            [pscustomobject]@{ Status = 'AlreadySet' }, [pscustomobject]@{ Status = 'NotInstalled' },
+            [pscustomobject]@{ Status = 'Skipped: laptop' }, [pscustomobject]@{ Status = 'Failed: denied' }
+        )
+        $s = Get-ResultSummary $r
+        $s.Changed | Should Be 2
+        $s.AlreadySet | Should Be 1
+        $s.Skipped | Should Be 2
+        $s.Failed | Should Be 1
+    }
+
+    It 'reports security status as an object' {
+        $s = Get-SecurityStatus
+        ($s.PSObject.Properties.Name -join ',') | Should Be 'SecureBoot,TpmReady,Vbs,MemoryIntegrity,BrokenServices'
+    }
+}
+
+Describe 'GUI' {
+    $root = Split-Path $PSScriptRoot -Parent
+
+    It 'has the same text keys in every language' {
+        $strings = & ([scriptblock]::Create((Get-Content (Join-Path $root 'src\gui-strings.psd1') -Raw -Encoding UTF8)))
+        $en = @($strings.en.Keys | Sort-Object) -join ','
+        (@($strings.tr.Keys | Sort-Object) -join ',') | Should Be $en
+    }
+
+    It 'builds the window and renders it to an image' {
+        $png = Join-Path $env:TEMP "cs2boost-gui-$PID.png"
+        powershell -NoProfile -STA -ExecutionPolicy Bypass -File (Join-Path $root 'GUI.ps1') -Screenshot $png -Lang en | Out-Null
+        Test-Path $png | Should Be $true
+        (Get-Item $png).Length | Should BeGreaterThan 10000
+        Remove-Item $png
+    }
+}

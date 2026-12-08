@@ -37,14 +37,9 @@ function Show-Status {
     $s = Get-SystemSnapshot
     "Processes: $($s.Processes)   Running services: $($s.RunningServices)   RAM in use: $($s.RamUsedMB) / $($s.RamTotalMB) MB"
     if (-not (Test-Admin)) { 'Run as administrator to see the Secure Boot / TPM / VBS report.'; return }
-    $secureBoot = try { Confirm-SecureBootUEFI } catch { 'unknown (legacy BIOS?)' }
-    $tpm = try { (Get-Tpm).TpmReady } catch { 'unknown' }
-    $dg = Get-CimInstance -Namespace root\Microsoft\Windows\DeviceGuard -ClassName Win32_DeviceGuard -ErrorAction SilentlyContinue
-    $vbs = if ($dg) { $dg.VirtualizationBasedSecurityStatus -eq 2 } else { 'unknown' }
-    $hvci = if ($dg) { $dg.SecurityServicesRunning -contains 2 } else { 'unknown' }
-    "Secure Boot: $secureBoot   TPM ready: $tpm   VBS running: $vbs   Memory Integrity running: $hvci"
-    $broken = @(Get-KeepServiceProblems -Names (Get-Manifest).KeepServices)
-    if ($broken.Count) { Write-Host "WARNING, needed for CS2 / FACEIT / TeamSpeak but disabled: $($broken.Service -join ', ')" -ForegroundColor Red }
+    $sec = Get-SecurityStatus
+    "Secure Boot: $($sec.SecureBoot)   TPM ready: $($sec.TpmReady)   VBS running: $($sec.Vbs)   Memory Integrity running: $($sec.MemoryIntegrity)"
+    if ($sec.BrokenServices.Count) { Write-Host "WARNING, needed for CS2 / FACEIT / TeamSpeak but disabled: $($sec.BrokenServices -join ', ')" -ForegroundColor Red }
     else { 'CS2 / FACEIT / TeamSpeak services: OK' }
 }
 
@@ -58,13 +53,7 @@ function Invoke-Profile([string]$Name, [bool]$Preview) {
         try { Checkpoint-Computer -Description 'CS2 Windows Boost' -RestorePointType MODIFY_SETTINGS -WarningAction SilentlyContinue }
         catch { Write-Warning "No system restore point: $($_.Exception.Message) The script's own backup still works." }
     }
-    $results = @(Invoke-Tweaks -Tweaks (Get-Tweaks -Profile $Name) -StatePath $StatePath -DryRun:$Preview)
-    $manifest = Get-Manifest
-    $taskList = @($manifest.Tasks)
-    if ($Name -eq 'Extreme') { $taskList += $manifest.ExtremeTasks }
-    $results += Disable-Tasks -Tasks $taskList -StatePath $StatePath -DryRun:$Preview
-    if ($Name -eq 'Extreme') { $results += New-LowLatencyPlan -StatePath $StatePath -DryRun:$Preview }
-    else { $results += Set-HighPerformancePlan -StatePath $StatePath -DryRun:$Preview }
+    $results = @(Invoke-OptimizeProfile -Profile $Name -StatePath $StatePath -DryRun:$Preview)
     $results | Format-Table Id, Status, Why -AutoSize -Wrap | Out-Host
     if (-not $Preview) { Write-Host "Done. Backup: $StatePath`nRestart Windows for service changes to take effect." -ForegroundColor Green }
 }
@@ -72,7 +61,7 @@ function Invoke-Profile([string]$Name, [bool]$Preview) {
 function Invoke-Restore {
     Assert-Admin
     if (-not (Test-Path $StatePath)) { Write-Host 'Nothing to restore.'; return }
-    Restore-Tweaks -Tweaks (Get-Tweaks -Profile Extreme) -Tasks ((Get-Manifest).Tasks + (Get-Manifest).ExtremeTasks) -StatePath $StatePath | Format-Table -AutoSize | Out-Host
+    Invoke-RestoreAll -StatePath $StatePath | Format-Table -AutoSize | Out-Host
     Write-Host 'Restart Windows to finish. Removed Store apps must be reinstalled from Microsoft Store.' -ForegroundColor Green
 }
 

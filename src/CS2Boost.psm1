@@ -262,6 +262,52 @@ function New-LowLatencyPlan {
     & $result 'Applied'
 }
 
+# --- Actions shared by Optimize.ps1 and GUI.ps1 ----------------------------------
+
+function Invoke-OptimizeProfile {
+    param([Parameter(Mandatory)][ValidateSet('Safe', 'Aggressive', 'Extreme')][string]$Profile,
+        [Parameter(Mandatory)][string]$StatePath, [switch]$DryRun)
+    $results = @(Invoke-Tweaks -Tweaks (Get-Tweaks -Profile $Profile) -StatePath $StatePath -DryRun:$DryRun)
+    $m = Get-Manifest
+    $tasks = @($m.Tasks)
+    if ($Profile -eq 'Extreme') { $tasks += $m.ExtremeTasks }
+    $results += Disable-Tasks -Tasks $tasks -StatePath $StatePath -DryRun:$DryRun
+    if ($Profile -eq 'Extreme') { $results += New-LowLatencyPlan -StatePath $StatePath -DryRun:$DryRun }
+    else { $results += Set-HighPerformancePlan -StatePath $StatePath -DryRun:$DryRun }
+    $results
+}
+
+function Invoke-RestoreAll {
+    param([Parameter(Mandatory)][string]$StatePath)
+    $m = Get-Manifest
+    Restore-Tweaks -Tweaks (Get-Tweaks -Profile Extreme) -Tasks (@($m.Tasks) + $m.ExtremeTasks) -StatePath $StatePath
+}
+
+function Get-ResultSummary {
+    param([Parameter(Mandatory)][AllowEmptyCollection()]$Results)
+    $count = { param($pattern) @($Results | Where-Object { $_.Status -match $pattern }).Count }
+    [pscustomobject]@{
+        Changed    = & $count '^(Applied|WouldApply|Restored)$'
+        AlreadySet = & $count '^AlreadySet$'
+        Skipped    = & $count '^(NotInstalled|Skipped)'
+        Failed     = & $count '^Failed'
+    }
+}
+
+# Read-only. Values are $true, $false or 'unknown' (needs administrator rights).
+function Get-SecurityStatus {
+    $secureBoot = try { Confirm-SecureBootUEFI -ErrorAction Stop } catch { 'unknown' }
+    $tpm = try { (Get-Tpm -ErrorAction Stop).TpmReady } catch { 'unknown' }
+    $dg = Get-CimInstance -Namespace root\Microsoft\Windows\DeviceGuard -ClassName Win32_DeviceGuard -ErrorAction SilentlyContinue
+    [pscustomobject]@{
+        SecureBoot      = $secureBoot
+        TpmReady        = $tpm
+        Vbs             = if ($dg) { $dg.VirtualizationBasedSecurityStatus -eq 2 } else { 'unknown' }
+        MemoryIntegrity = if ($dg) { @($dg.SecurityServicesRunning) -contains 2 } else { 'unknown' }
+        BrokenServices  = @(Get-KeepServiceProblems -Names (Get-Manifest).KeepServices | ForEach-Object { $_.Service })
+    }
+}
+
 # --- Startup programs ----------------------------------------------------------
 
 function Get-StartupItems {
@@ -412,4 +458,5 @@ function New-ComparisonReport {
 
 Export-ModuleMember -Function Get-Manifest, Get-Tweaks, Invoke-Tweaks, Restore-Tweaks, Set-HighPerformancePlan,
     Get-StartupItems, Disable-StartupItem, Import-FrameTimes, Get-FrameStats, Get-SystemSnapshot,
-    Get-GpuFamily, ConvertTo-NvidiaVersion, Get-DriverAdvice, New-ComparisonReport, Disable-Tasks, Get-Cs2Exe, New-LowLatencyPlan, Get-KeepServiceProblems
+    Get-GpuFamily, ConvertTo-NvidiaVersion, Get-DriverAdvice, New-ComparisonReport, Disable-Tasks, Get-Cs2Exe, New-LowLatencyPlan, Get-KeepServiceProblems,
+    Invoke-OptimizeProfile, Invoke-RestoreAll, Get-ResultSummary, Get-SecurityStatus
