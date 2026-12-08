@@ -50,6 +50,7 @@ function Invoke-Profile([string]$Name, [bool]$Preview) {
         catch { Write-Warning "No system restore point: $($_.Exception.Message) The script's own backup still works." }
     }
     $results = @(Invoke-Tweaks -Tweaks (Get-Tweaks -Profile $Name) -StatePath $StatePath -DryRun:$Preview)
+    $results += Disable-Tasks -Tasks (Get-Manifest).Tasks -StatePath $StatePath -DryRun:$Preview
     $results += Set-HighPerformancePlan -StatePath $StatePath -DryRun:$Preview
     $results | Format-Table Id, Status, Why -AutoSize -Wrap | Out-Host
     if (-not $Preview) { Write-Host "Done. Backup: $StatePath`nRestart Windows for service changes to take effect." -ForegroundColor Green }
@@ -58,7 +59,7 @@ function Invoke-Profile([string]$Name, [bool]$Preview) {
 function Invoke-Restore {
     Assert-Admin
     if (-not (Test-Path $StatePath)) { Write-Host 'Nothing to restore.'; return }
-    Restore-Tweaks -Tweaks (Get-Tweaks -Profile Aggressive) -StatePath $StatePath | Format-Table -AutoSize | Out-Host
+    Restore-Tweaks -Tweaks (Get-Tweaks -Profile Aggressive) -Tasks (Get-Manifest).Tasks -StatePath $StatePath | Format-Table -AutoSize | Out-Host
     Write-Host 'Restart Windows to finish. Removed Store apps must be reinstalled from Microsoft Store.' -ForegroundColor Green
 }
 

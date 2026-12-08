@@ -1,94 +1,164 @@
-# CS2 Windows Boost
+<div align="center">
+
+# 🎯 CS2 Windows Boost
+
+**Windows'ta daha az çöp, Counter-Strike 2'ye daha çok yer.**
+
+![Windows 10 | 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)
+![FACEIT uyumlu](https://img.shields.io/badge/FACEIT-uyumlu-FF5500)
+![Geri alınabilir](https://img.shields.io/badge/geri%20alma-tek%20t%C4%B1k-2EA44F)
+![Lisans MIT](https://img.shields.io/badge/lisans-MIT-blue)
 
 [English](README.md) · **Türkçe**
 
-Counter-Strike 2 için Windows 10/11'de arka plan servislerini, process'leri ve RAM kullanımını azaltır.
-**FACEIT uyumlu, geri alınabilir, "sihirli" program indirmez.**
+| [🚀<br>Kurulum](#install) | [🧹<br>Neleri kapatır](#debloat) | [🎮<br>Oyun modu](#session) | [⚙️<br>CS2 ayarları](#cs2) | [🟩<br>NVIDIA](#driver) | [📊<br>Benchmark](#bench) | [↩️<br>Geri al](#undo) |
+|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 
-- Memory Integrity, VBS, Secure Boot, TPM, IOMMU, Defender, güvenlik duvarı ve Windows Update'e asla dokunmaz (bunu bir test denetler)
-- Her kayıt defteri değeri önce yedeklenir, tek komutla geri döner
-- Önizleme modu her değişikliği uygulamadan önce gösterir
-- Okuyabileceğin düz PowerShell; oyuna hiçbir şey enjekte edilmez
+</div>
 
-> **Dürüst beklenti:** Servis kapatmanın CS2 FPS'ini artırdığını gösteren kontrollü bir test bulamadım. Bu araç RAM boşaltır ve arka plan etkinliğini azaltır; en çok 8–16 GB'lık bilgisayarlarda hissedilir. Asıl FPS farkını [görüntü ayarları](#cs2-ayarları) yaratır. Kendi sonucunu [`Measure.ps1`](#kendi-pcnde-kanıtla) ile ölç.
+---
 
-## Tek komutla kurulum
+<a id="install"></a>
+## 🚀 Kurulum
 
-[Git](https://git-scm.com/download/win) kuruluyken **PowerShell** aç ve yapıştır:
+[Git](https://git-scm.com/download/win) kuruluyken **PowerShell** aç ve bu tek satırı yapıştır:
 
 ```powershell
 git clone https://github.com/Zazzop/CS2-Windows-Boost; .\CS2-Windows-Boost\Run.bat
 ```
 
-Projeyi bulunduğun klasöre indirir ve yönetici izni isteyerek menüyü açar. Bir seçenek seçmeden hiçbir şey değişmez. Sonradan güncellemek için: `git -C CS2-Windows-Boost pull`.
+Yönetici izni sorulunca **Evet** de. Bir menü açılır, sen seçmeden hiçbir şey değişmez:
 
-## Git olmadan çalıştırma
+| Tuş | Ne olur |
+|:-:|---|
+| **1** veya **3** | 👀 Önizleme: neyin değişeceğini gösterir |
+| **2** | 🟢 Safe: gereksizleri kapatır, eksikliğini hissetmezsin |
+| **4** | 🔴 Aggressive: daha fazlasını kapatır, bazı Windows özellikleri çalışmaz |
+| **7** | ↩️ Her şeyi geri getirir |
 
-1. **Code → Download ZIP**
-2. ZIP'e sağ tıkla → **Özellikler → Engellemeyi kaldır**, sonra klasöre çıkar
-3. **`Run.bat`** dosyasına çift tıkla, yönetici iznini onayla
-4. Önce **1** (önizleme), sonra **2** (Safe) veya **4** (Aggressive)
-5. Windows'u yeniden başlat
+Sonra **bilgisayarı yeniden başlat**.
 
-Yönetici hesabıyla oturum aç. İzin penceresi *başka* bir hesabın şifresini isterse, kullanıcıya özel ayarlar senin yerine o hesaba uygulanır.
+<details>
+<summary>📦 Git yok mu? ZIP kullan</summary>
 
-PowerShell'den (yönetici):
+1. Sayfanın üstünden **Code → Download ZIP**
+2. ZIP'e sağ tıkla → **Özellikler** → **Engellemeyi kaldır** kutusunu işaretle
+3. Klasöre çıkar ve **`Run.bat`** dosyasına çift tıkla
 
-```powershell
-Set-ExecutionPolicy -Scope Process Bypass
-.\Optimize.ps1 -Profile Safe -DryRun     # sadece önizleme
-.\Optimize.ps1 -Profile Aggressive       # uygula
-.\Optimize.ps1 -Startup                  # kapatılacak açılış programlarını seç
-.\Optimize.ps1 -RemoveBloat              # hazır gelen uygulamaları kaldır (önce sorar)
-.\Optimize.ps1 -Restore                  # geri al
-```
+</details>
 
-## Profiller
+## 🛡️ Güvenliğin
 
-| | Safe | Aggressive (Safe dahil) |
+| ✅ Hep açık kalır | |
+|---|---|
+| 🦠 Antivirüs (Defender) ve güvenlik duvarı | 🔄 Windows Update |
+| 🔒 Memory Integrity, Secure Boot, TPM (FACEIT bunları ister) | 🔊 Ses ve internet |
+
+Her ayar değişmeden önce yedeklenir. Oyuna hiçbir şey enjekte edilmez.
+
+<a id="debloat"></a>
+## 🧹 Neleri kapatır
+
+Açmak için satıra tıkla.
+
+<details>
+<summary>📢 <b>Reklamlar ve öneriler</b> · Safe</summary>
+
+Kendi kendine kurulan uygulamalar, Başlat ve Ayarlar'daki öneriler, ipucu pencereleri, kilit ekranı ipuçları, Dosya Gezgini reklamları, "bilgisayarını kurmayı tamamla" ekranları.
+</details>
+
+<details>
+<summary>🕵️ <b>Takip</b> · Safe</summary>
+
+Telemetri servisi, reklam kimliği, etkinlik geçmişi, yazma ve el yazısı verisi toplama, geri bildirim pencereleri ve kullanım verisi toplayan 9 gizli arka plan görevi.
+</details>
+
+<details>
+<summary>🔎 <b>Başlat aramasındaki web çöpü</b> · Safe</summary>
+
+Bing sonuçları ve web önerileri. Kendi bilgisayarında arama çalışmaya devam eder.
+</details>
+
+<details>
+<summary>🧠 <b>RAM yiyenler</b> · Safe</summary>
+
+Widget'lar ve Haberler, kapattıktan sonra çalışmaya devam eden Edge, Game Bar arka plan kaydı.
+Edge "kuruluşunuz tarafından yönetiliyor" yazar. Sebebi yalnızca bu iki ayardır.
+</details>
+
+<details>
+<summary>🖱️ <b>Oyunda can sıkanlar</b> · Safe</summary>
+
+Fare ivmesi ve Shift'e basılı tutunca ya da art arda basınca round ortasında çıkabilen Yapışkan Tuşlar / Filtre Tuşları pencereleri.
+</details>
+
+<details>
+<summary>🔴 <b>Ek olarak, yalnız Aggressive'de</b> · seçmeden önce oku</summary>
+
+| Kapatılan | Çalışmayacak olan |
+|---|---|
+| 🎮 Xbox servisleri | **Game Pass** ve Xbox oyunları |
+| 🖨️ Yazdırma | PDF'e yazdır dahil **tüm yazdırma** |
+| 🔍 Arama dizini | Arama yavaşlar |
+| 📍 Konum, telefon, SMS | Harita konumu, Cihazımı bul, PC'den mesaj |
+| 📱 Arka planda Store uygulamaları | Bildirimleri |
+| 🤖 Recall, Copilot paneli, Cortana | Bu asistanlar |
+| 🌐 Arka planda Chrome | Chrome tamamen kapanır ("yönetiliyor" yazar) |
+| 🧪 Insider servisi | **Windows Insider** sürümleri |
+| 🐞 Hata raporlama | Microsoft'a çökme raporları |
+| ✨ Animasyon ve saydamlık | Windows daha sade görünür |
+
+</details>
+
+<details>
+<summary>🗑️ <b>Hazır gelen uygulamalar</b> · menüde 6, önce sorar</summary>
+
+Haberler, Hava Durumu, Solitaire, Clipchamp, Haritalar, Skype, Kişiler, İpuçları, 3D Görüntüleyici, Cortana, Copilot, Dev Home ve diğerleri (toplam 20). Verileri silinir; geri istersen Microsoft Store'dan kur.
+</details>
+
+<details>
+<summary>⏱️ <b>Windows ile açılan programlar</b> · menüde 5</summary>
+
+Açılış listeni gösterir, kapatılacakları sen seçersin.
+</details>
+
+Tüm ayarların tam listesi [`src/tweaks.psd1`](src/tweaks.psd1) dosyasında. İstemediğin satırı sil.
+
+> 💡 **Ne beklemelisin:** bu araç bellek boşaltır ve arka plan işlerini durdurur; en çok 8–16 GB RAM'de hissedilir. Servis kapatmanın FPS artırdığını gösteren kontrollü bir test bulamadım. FPS için [CS2 ayarlarını](#cs2) değiştir.
+
+<a id="session"></a>
+## 🎮 Oyun modu: maçtan önce
+
+**`GameSession.bat`** dosyasına çift tıkla (normal şekilde, yönetici olarak değil). OneDrive, Teams, Spotify, diğer oyun launcher'ları gibi arka plan uygulamalarını gösterir, sorar, kapatır, CS2'yi açar ve oyundan çıkınca geri açar. Tarayıcılara ve Discord'a dokunmaz.
+
+<a id="cs2"></a>
+## ⚙️ CS2 ayarları
+
+| Ayar | Seç | Neden |
 |---|---|---|
-| Telemetri, harita ve mağaza demo servisleri | kapalı | kapalı |
-| Game Bar kaydı, reklamlar, önerilen uygulamalar, Widget'lar / Haberler | kapalı | kapalı |
-| Fare ivmesi | kapalı | kapalı |
-| Yüksek performans güç planı (yalnız masaüstü) | evet | evet |
-| Xbox servisleri | | kapalı, **Game Pass bozulur** |
-| Yazdırma biriktiricisi, faks | | kapalı, **yazdırma çalışmaz** |
-| Arama dizini, konum, telefon, medya paylaşımı | | kapalı |
-| Arka planda Store uygulamaları, Recall, Copilot paneli, görsel efektler | | kapalı |
+| 🌑 Global Shadow Quality | Low / Medium | Very High yaklaşık %22 FPS götürür |
+| 🪞 Multisampling (MSAA) | CMAA2 veya 2x | 4x yaklaşık %12, 8x yaklaşık %18 |
+| 🌫️ Ambient Occlusion | Kapalı | yaklaşık %5 |
+| 🎨 Shader Detail | Low | yaklaşık %5 |
+| ⚡ NVIDIA Reflex | Açık | daha az giriş gecikmesi |
 
-Her maddenin neye mal olduğuyla tam liste: [`src/tweaks.psd1`](src/tweaks.psd1). İstemediğin satırı sil.
+Rakamlar [ThourCS2, 2025](https://x.com/ThourCS2/status/1959911437918216201) testinden, arama özetlerinden okundu.
 
-`-Restore` yalnızca kaldırılan Store uygulamalarını geri getiremez; onları Microsoft Store'dan tekrar kur. Açılış programı seçimleri ve kayıt defteri değişiklikleri geri alınır. Yedek: `%LOCALAPPDATA%\CS2Boost\state.json`.
+<details>
+<summary>🖥️ Monitör, başlatma seçeneği ve NVIDIA paneli</summary>
 
-## Her maçtan önce: `GameSession.bat`
+- **G-Sync monitör:** G-Sync açık, V-Sync NVIDIA ayarlarında açık (oyunda kapalı), Reflex açık
+- **G-Sync yoksa:** V-Sync kapalı, Reflex açık
+- **Başlatma seçeneği:** [`cs2/autoexec.cfg`](cs2/autoexec.cfg) dosyasını `...\Counter-Strike Global Offensive\game\csgo\cfg\` içine kopyaladıktan sonra `+exec autoexec`
+- **Kullanma:** `-tickrate`, `-threads`, `-allow_third_party_software`
+- **cs2.exe için NVIDIA ayarları:** Low Latency Mode kapalı, Texture filtering "High performance", Threaded optimization otomatik
 
-RAM boşaltmanın en doğrudan yolu. Arka planda çalışan uygulamaları (OneDrive, Teams, Spotify, diğer oyun launcher'ları vb.) listeler, sorar, kapatır, CS2'yi açar ve oyundan çıkınca geri açar. Tarayıcılar ve Discord'a dokunmaz; listeyi `src/tweaks.psd1` içindeki `SessionProcesses` bölümünden düzenle. Yönetici olarak **çalıştırma**.
+</details>
 
-## CS2 ayarları
+<a id="driver"></a>
+## 🟩 NVIDIA sürücüsü
 
-**Başlatma seçeneği:** `+exec autoexec`; [`cs2/autoexec.cfg`](cs2/autoexec.cfg) dosyasını `...\Counter-Strike Global Offensive\game\csgo\cfg\` içine kopyala.
-`-tickrate`, `-threads` ve `-allow_third_party_software` kullanma (sonuncusu Trusted Mode'dan çıkarır).
-
-**Görüntü:**
-
-| Ayar | Öneri | Yüksek seçeneğin bildirilen maliyeti |
-|---|---|---|
-| Global Shadow Quality | Low / Medium | Very High: ortalama FPS −%22,5 |
-| MSAA | CMAA2 veya 2x | 4x: −%12,2, 8x: −%17,9 |
-| Ambient Occlusion | Disabled | Medium/High: yaklaşık −%5 |
-| Shader Detail | Low | High: yaklaşık −%5 |
-| HDR | Performance | Quality: −%2,7 |
-| NVIDIA Reflex | Enabled | daha düşük giriş gecikmesi |
-
-Rakamlar [ThourCS2'nin 2025 testinden](https://x.com/ThourCS2/status/1959911437918216201) (Dust2 benchmark, 1280x960, donanım teyit edilemedi; orijinal gönderiden değil arama özetlerinden okundu). Gölgeler görüşü de etkiler, oynayabileceğinden düşüğe inme.
-
-**G-Sync monitör:** G-Sync açık, V-Sync **NVIDIA ayarlarında açık** (oyunda kapalı), Reflex açık.
-**VRR yoksa:** V-Sync kapalı, Reflex açık.
-**cs2.exe için NVIDIA profili:** Low Latency Mode kapalı (Reflex onun yerini alır), Texture filtering quality "High performance", Threaded optimization otomatik.
-
-## NVIDIA sürücüsü
-
-| Ekran kartı (Windows 11) | Sürücü (2026-12-08) | Sorun çıkarırsa |
+| Kartın (Windows 11) | Kur | Sorun çıkarırsa |
 |---|---|---|
 | **RTX 50** | **621.47** | 617.42 |
 | **RTX 40** | **621.47** | 617.42 |
@@ -96,49 +166,66 @@ Rakamlar [ThourCS2'nin 2025 testinden](https://x.com/ThourCS2/status/19599114379
 | RTX 20 / GTX 16 | **621.47** | 617.42 |
 | GTX 10 ve öncesi | **582.78** | |
 
-CS2'de daha hızlı olduğu kanıtlanmış bir sürücü yok; bu seçim güvenlik ve destek durumuna dayanıyor. Kanıtlar, mevcut tek benchmark ve eski "efsane" sürücülerin neden kötü fikir olduğu: **[docs/DRIVERS.md](docs/DRIVERS.md)** (İngilizce). Seninkini kontrol etmek için `.\Driver.ps1`.
+*Kontrol tarihi 2026-12-08.* CS2'de daha hızlı olduğu kanıtlanmış bir sürücü yok; bunlar güvenlik ve destek durumuna göre seçildi. Seninkini görmek için `.\Driver.ps1`. [Kanıtlar →](docs/DRIVERS.md)
 
-## Before / after benchmarkları
+<a id="bench"></a>
+## 📊 Before / after benchmarkları
 
-| Ekran kartı | Değişiklik | Önce | Sonra | Kaynak |
+| Kart | Değişiklik | Önce | Sonra | Kim ölçtü |
 |---|---|---|---|---|
-| RTX 3060 | Reflex kapalı → açık, gecikme | 16 ms | 11 ms | NVIDIA'nın kendi verisi, 2023 |
-| RTX 4070 | Reflex kapalı → açık, gecikme | 10 ms | 8 ms | NVIDIA'nın kendi verisi, 2023 |
-| RTX 5070 | Sürücü hotfix'i, %1 low | 297.1 FPS | 331.6 FPS | tek testçi, 2025 |
+| RTX 3060 | Reflex kapalı → açık (gecikme) | 16 ms | **11 ms** | NVIDIA, 2023 |
+| RTX 4070 | Reflex kapalı → açık (gecikme) | 10 ms | **8 ms** | NVIDIA, 2023 |
+| RTX 5070 | Sürücü hotfix'i (%1 low) | 297.1 FPS | **331.6 FPS** | tek testçi, 2025 |
 
-Bunlar **bu aracın sonuçları değil**; araç henüz benchmark edilmedi. Kaynaklar, RTX 30/40/50 referans ölçümleri ve kendi raporunu üretme: **[docs/BENCHMARKS.md](docs/BENCHMARKS.md)** (İngilizce).
+⚠️ Bunlar **bu aracın sonuçları değil**. Araç henüz benchmark edilmedi. [Tüm veriler →](docs/BENCHMARKS.md)
 
-## Diğer ayarlar ne ölçmüş
-
-[9Erza'nın CS2 rehberinden](https://github.com/9Erza/CS2-Optimization-Guide): Ryzen 7 7800X3D, **Radeon** RX 9070 XT, Windows 11, CS2, ortalama / %1 low.
-
-| Değişiklik | Sonuç | Yorum |
-|---|---|---|
-| HAGS açık / kapalı | 900.1 / 287.8 – 893.6 / 285.3 | gürültü |
-| Game Mode açık / kapalı | 900.1 / 287.8 – 894.4 / 284.7 | gürültü |
-| Yüksek performans / Dengeli plan | 890.6 / 284.1 – 894.8 / 285.1 | gürültü |
-| Memory Integrity açık / kapalı | 874.6 / 273.6 – 900.1 / 287.8 | yaklaşık %3–5 maliyet |
-
-Bu zayıf bir kaynak: aynı referans ölçümü birkaç tabloda tekrar kullanılmış görünüyor. Araç, FACEIT ve güvenlik için Memory Integrity'yi her durumda **açık** bırakır.
-
-**Bilerek eklenmeyenler:** `bcdedit` timer ayarları ([Microsoft: yalnız hata ayıklama için](https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/bcdedit--set)), sayfa dosyasını kapatmak ([çökme riski](https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/introduction-to-the-page-file)), SysMain'i kapatmak ([karışık sonuç](https://www.windowslatest.com/2026/10/26/everyone-says-disabling-sysmain-speeds-up-windows-11-so-i-benchmarked-it-on-two-pcs-k4l9/)), standby list temizleyiciler, MPO ve Nagle hileleri.
-
-## Kendi PC'nde kanıtla
-
-Bu klasörde **yönetici** PowerShell aç:
+<details>
+<summary>🧪 Kendi bilgisayarında ölç (yönetici PowerShell, CS2 benchmark haritasında)</summary>
 
 ```powershell
 Set-ExecutionPolicy -Scope Process Bypass
-.\Measure.ps1 -Name before -Fps      # CS2 bir FPS benchmark workshop haritasında açık
-.\Optimize.ps1 -Profile Aggressive   # sonra Windows'u yeniden başlat
+.\Measure.ps1 -Name before -Fps
+.\Optimize.ps1 -Profile Aggressive      # sonra Windows'u yeniden başlat
 .\Measure.ps1 -Name after -Fps
-.\Measure.ps1 -Compare before,after
+.\Measure.ps1 -Compare before,after     # grafikli rapor
 ```
 
-Process, servis, RAM ve üç CS2 ölçümünün medyanını (ortalama, %1 ve %0,1 low) kaydeder. Ölçüm için [Intel PresentMon](https://github.com/GameTechDev/PresentMon) bir kez indirilir ve sabit SHA-256 değeriyle doğrulanır. `-Fps` olmadan yalnız sistem değerlerini kaydeder. İki ölçümü de açılıştan aynı süre sonra yap.
+[Intel PresentMon](https://github.com/GameTechDev/PresentMon) kullanır; bir kez indirilir ve sabit SHA-256 değeriyle doğrulanır.
+</details>
 
-## Durum
+<details>
+<summary>🧯 Bilerek eklenmeyen popüler ayarlar</summary>
 
-Yedekleme, geri alma, FPS istatistikleri ve sürücü mantığı otomatik testlidir (`Invoke-Pester .\tests`). `Measure.ps1`'in FPS yakalama kısmı henüz canlı oyunda çalıştırılmadı, profiller de uçtan uca benchmark edilmedi. Hata bildirimleri ve öncesi/sonrası sonuçların memnuniyetle karşılanır.
+| Ayar | Neden yok |
+|---|---|
+| `bcdedit` timer hileleri | [Microsoft: yalnız hata ayıklama için](https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/bcdedit--set) |
+| Sayfa dosyasını kapatmak | [Çökmeye yol açabilir](https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/introduction-to-the-page-file) |
+| SysMain'i kapatmak | [Karışık sonuç](https://www.windowslatest.com/2026/10/26/everyone-says-disabling-sysmain-speeds-up-windows-11-so-i-benchmarked-it-on-two-pcs-k4l9/) |
+| Memory Integrity'yi kapatmak | FACEIT bozulur, güvenlik zayıflar |
+| RAM "temizleyiciler", MPO ve Nagle hileleri | Sağlam kanıt yok |
+
+</details>
+
+<a id="undo"></a>
+## ↩️ Geri al
+
+`Run.bat` aç, **7**'ye bas, yeniden başlat. Ayarlar, görevler ve açılış seçimleri geri gelir. Kaldırılan uygulamalar gelmez: Microsoft Store'dan tekrar kur.
+
+<details>
+<summary>❓ Sorular</summary>
+
+**Ban yer miyim?** Araç yalnızca Windows ayarlarını değiştirir. Oyun dosyalarına ve belleğine dokunmaz.
+
+**Yedek nerede?** `%LOCALAPPDATA%\CS2Boost\state.json`
+
+**İzin penceresi başka bir hesabın şifresini istedi.** O zaman kişisel ayarlar o hesaba uygulanır. Yönetici hesabıyla oturum aç.
+
+**Nasıl güncellerim?** `git -C CS2-Windows-Boost pull`
+
+</details>
+
+---
+
+**Durum:** yedekleme, geri alma, istatistik, sürücü ve rapor mantığı otomatik testli (`Invoke-Pester .\tests`). Gerçek bir bilgisayarda profilin tamamını uygulama ve FPS yakalama henüz denenmedi; sorun görürsen bildir.
 
 Sorumluluk kullanıcıya aittir. Valve, NVIDIA veya FACEIT ile bağlantılı değildir. [MIT lisansı](LICENSE).

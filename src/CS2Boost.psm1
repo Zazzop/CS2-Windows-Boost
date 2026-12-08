@@ -87,7 +87,7 @@ function Invoke-Tweaks {
 # Only entries that match the manifest (or the Run startup list) are restored, so an edited
 # state file cannot make an elevated restore write to arbitrary registry locations.
 function Restore-Tweaks {
-    param([Parameter(Mandatory)]$Tweaks, [Parameter(Mandatory)][string]$StatePath)
+    param([Parameter(Mandatory)][AllowEmptyCollection()]$Tweaks, [Parameter(Mandatory)][string]$StatePath, [string[]]$Tasks = @())
     $remaining = @()
     foreach ($e in (Read-State $StatePath)) {
         if ($e.Id -eq 'power.plan') {
@@ -95,6 +95,11 @@ function Restore-Tweaks {
                 powercfg /setactive $e.Value
                 [pscustomobject]@{ Id = $e.Id; Status = 'Restored' }
             }
+            continue
+        }
+        if ($e.Id -like 'task|*' -and $Tasks -contains $e.Id.Substring(5)) {
+            try { Set-TaskEnabled $e.Id.Substring(5) $true; [pscustomobject]@{ Id = $e.Id; Status = 'Restored' } }
+            catch { $remaining += $e; [pscustomobject]@{ Id = $e.Id; Status = "Failed: $($_.Exception.Message)" } }
             continue
         }
         $target = $Tweaks | Where-Object { $_.Id -eq $e.Id } | Select-Object -First 1
@@ -115,6 +120,47 @@ function Restore-Tweaks {
     }
     if ($remaining.Count) { Save-State $StatePath $remaining }
     else { Remove-Item -LiteralPath $StatePath -Force -ErrorAction SilentlyContinue }
+}
+
+# --- Scheduled tasks ----------------------------------------------------------
+
+function Split-TaskName($FullName) {
+    $i = $FullName.LastIndexOf('\')
+    @{ TaskPath = $FullName.Substring(0, $i + 1); TaskName = $FullName.Substring($i + 1) }
+}
+
+function Get-TaskState($FullName) {
+    $name = Split-TaskName $FullName
+    $task = Get-ScheduledTask @name -ErrorAction SilentlyContinue
+    if ($task) { [string]$task.State }
+}
+
+function Set-TaskEnabled($FullName, [bool]$Enabled) {
+    $name = Split-TaskName $FullName
+    if ($Enabled) { Enable-ScheduledTask @name -ErrorAction Stop | Out-Null }
+    else { Disable-ScheduledTask @name -ErrorAction Stop | Out-Null }
+}
+
+function Disable-Tasks {
+    param([Parameter(Mandatory)][string[]]$Tasks, [Parameter(Mandatory)][string]$StatePath, [switch]$DryRun)
+    foreach ($task in $Tasks) {
+        $current = Get-TaskState $task
+        if (-not $current) { $status = 'NotInstalled' }
+        elseif ($current -eq 'Disabled') { $status = 'AlreadySet' }
+        elseif ($DryRun) { $status = 'WouldApply' }
+        else {
+            try {
+                $state = @(Read-State $StatePath)
+                if (-not ($state | Where-Object { $_.Id -eq "task|$task" })) {
+                    $state += [pscustomobject]@{ Id = "task|$task"; Path = ''; Name = ''; Existed = $true; Value = ''; Kind = '' }
+                    Save-State $StatePath $state
+                }
+                Set-TaskEnabled $task $false
+                $status = 'Applied'
+            } catch { $status = "Failed: $($_.Exception.Message)" }
+        }
+        [pscustomobject]@{ Id = "task|$(($task -split '\\')[-1])"; Status = $status; Why = 'Telemetry / feedback scheduled task' }
+    }
 }
 
 # --- Power plan --------------------------------------------------------------
@@ -286,4 +332,4 @@ function New-ComparisonReport {
 
 Export-ModuleMember -Function Get-Manifest, Get-Tweaks, Invoke-Tweaks, Restore-Tweaks, Set-HighPerformancePlan,
     Get-StartupItems, Disable-StartupItem, Import-FrameTimes, Get-FrameStats, Get-SystemSnapshot,
-    Get-GpuFamily, ConvertTo-NvidiaVersion, Get-DriverAdvice, New-ComparisonReport
+    Get-GpuFamily, ConvertTo-NvidiaVersion, Get-DriverAdvice, New-ComparisonReport, Disable-Tasks

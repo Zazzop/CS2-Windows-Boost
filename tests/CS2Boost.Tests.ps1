@@ -175,3 +175,45 @@ Describe 'Before/after report' {
         (New-ComparisonReport -Before $before -After $other) | Should Match 'Not a like-for-like'
     }
 }
+
+Describe 'Scheduled tasks' {
+    $state = Join-Path $env:TEMP "cs2boost-task-$PID.json"
+    $tasks = @('\Microsoft\Windows\Test\On', '\Microsoft\Windows\Test\Off', '\Microsoft\Windows\Test\Gone')
+
+    BeforeEach {
+        Remove-Item $state -Force -ErrorAction SilentlyContinue
+        Mock -ModuleName CS2Boost Get-TaskState {
+            switch ($FullName) { '\Microsoft\Windows\Test\On' { 'Ready' } '\Microsoft\Windows\Test\Off' { 'Disabled' } default { $null } }
+        }
+        Mock -ModuleName CS2Boost Set-TaskEnabled {}
+    }
+    AfterEach { Remove-Item $state -Force -ErrorAction SilentlyContinue }
+
+    It 'disables only tasks that exist and are enabled' {
+        $r = Disable-Tasks -Tasks $tasks -StatePath $state
+        ($r.Status -join ',') | Should Be 'Applied,AlreadySet,NotInstalled'
+        Assert-MockCalled -ModuleName CS2Boost Set-TaskEnabled -Times 1 -Exactly -Scope It
+    }
+
+    It 'changes nothing on a dry run' {
+        (Disable-Tasks -Tasks $tasks -StatePath $state -DryRun)[0].Status | Should Be 'WouldApply'
+        Assert-MockCalled -ModuleName CS2Boost Set-TaskEnabled -Times 0 -Scope It
+        Test-Path $state | Should Be $false
+    }
+
+    It 're-enables on restore, but only tasks listed in the manifest' {
+        Disable-Tasks -Tasks $tasks -StatePath $state | Out-Null
+        Restore-Tweaks -Tweaks @() -Tasks $tasks -StatePath $state | Out-Null
+        Assert-MockCalled -ModuleName CS2Boost Set-TaskEnabled -Times 1 -Scope It -ParameterFilter { $Enabled }
+
+        '[{"Id":"task|\\Evil\\Task","Path":"","Name":"","Existed":true,"Value":"","Kind":""}]' | Set-Content $state
+        Restore-Tweaks -Tweaks @() -Tasks $tasks -StatePath $state -WarningAction SilentlyContinue | Out-Null
+        Assert-MockCalled -ModuleName CS2Boost Set-TaskEnabled -Times 1 -Scope It -ParameterFilter { $Enabled }
+    }
+
+    It 'never lists Defender or Windows Update tasks' {
+        $all = (Get-Manifest).Tasks
+        $all.Count | Should BeGreaterThan 0
+        @($all | Where-Object { $_ -match 'Defender|WindowsUpdate|UpdateOrchestrator|Servicing|SystemRestore|TPM|BitLocker' }).Count | Should Be 0
+    }
+}

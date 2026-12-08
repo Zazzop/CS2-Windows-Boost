@@ -1,94 +1,164 @@
-# CS2 Windows Boost
+<div align="center">
+
+# 🎯 CS2 Windows Boost
+
+**Less junk running in Windows. More room for Counter-Strike 2.**
+
+![Windows 10 | 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)
+![FACEIT friendly](https://img.shields.io/badge/FACEIT-friendly-FF5500)
+![Reversible](https://img.shields.io/badge/undo-1%20click-2EA44F)
+![License MIT](https://img.shields.io/badge/license-MIT-blue)
 
 **English** · [Türkçe](README.tr.md)
 
-Cuts background services, processes and RAM use on Windows 10/11 for Counter-Strike 2.
-**FACEIT friendly, reversible, no downloads of "magic" tools.**
+| [🚀<br>Install](#install) | [🧹<br>What it turns off](#debloat) | [🎮<br>Game mode](#session) | [⚙️<br>CS2 settings](#cs2) | [🟩<br>NVIDIA](#driver) | [📊<br>Benchmarks](#bench) | [↩️<br>Undo](#undo) |
+|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 
-- Never touches Memory Integrity, VBS, Secure Boot, TPM, IOMMU, Defender, firewall or Windows Update (a test enforces it)
-- Every registry value is backed up first; one command restores it
-- Preview mode shows each change before you make it
-- Plain PowerShell you can read; nothing is injected into the game
+</div>
 
-> **Honest expectation:** I found no controlled test showing that disabling services raises CS2 FPS. This frees RAM and removes background activity, which matters most on 8 to 16 GB PCs. The big FPS levers are the [video settings](#cs2-settings). Measure your own result with [`Measure.ps1`](#prove-it-on-your-pc).
+---
 
-## Install with one command
+<a id="install"></a>
+## 🚀 Install
 
-With [Git](https://git-scm.com/download/win) installed, open **PowerShell** and paste:
+With [Git](https://git-scm.com/download/win) installed, open **PowerShell** and paste this one line:
 
 ```powershell
 git clone https://github.com/Zazzop/CS2-Windows-Boost; .\CS2-Windows-Boost\Run.bat
 ```
 
-It downloads the project into the current folder and opens the menu with an administrator prompt. Nothing changes until you pick an option. To update later: `git -C CS2-Windows-Boost pull`.
+Click **Yes** on the administrator prompt. A menu opens, and nothing changes until you choose:
 
-## How to run without Git
+| Press | What happens |
+|:-:|---|
+| **1** or **3** | 👀 Preview: shows what would change |
+| **2** | 🟢 Safe: removes clutter, you will not miss anything |
+| **4** | 🔴 Aggressive: removes more, some Windows features stop working |
+| **7** | ↩️ Puts everything back |
 
-1. **Code → Download ZIP**
-2. Right-click the ZIP → **Properties → Unblock**, then extract
-3. Double-click **`Run.bat`** and accept the administrator prompt
-4. Choose **1** (preview), then **2** (Safe) or **4** (Aggressive)
-5. Restart Windows
+Then **restart your PC**.
 
-Sign in with an administrator account. If the prompt asks for a *different* account's password, per-user settings go to that account instead of yours.
+<details>
+<summary>📦 No Git? Use the ZIP</summary>
 
-From PowerShell (administrator):
+1. Click **Code → Download ZIP** at the top of this page
+2. Right-click the ZIP → **Properties** → tick **Unblock**
+3. Extract it and double-click **`Run.bat`**
 
-```powershell
-Set-ExecutionPolicy -Scope Process Bypass
-.\Optimize.ps1 -Profile Safe -DryRun     # preview only
-.\Optimize.ps1 -Profile Aggressive       # apply
-.\Optimize.ps1 -Startup                  # pick startup programs to disable
-.\Optimize.ps1 -RemoveBloat              # remove preinstalled apps (asks first)
-.\Optimize.ps1 -Restore                  # undo
-```
+</details>
 
-## Profiles
+## 🛡️ Your safety
 
-| | Safe | Aggressive (includes Safe) |
+| ✅ Always stays on | |
+|---|---|
+| 🦠 Antivirus (Defender) and firewall | 🔄 Windows Update |
+| 🔒 Memory Integrity, Secure Boot, TPM (FACEIT needs these) | 🔊 Sound and internet |
+
+Every setting is backed up before it changes. Nothing is injected into the game.
+
+<a id="debloat"></a>
+## 🧹 What it turns off
+
+Click a line to open it.
+
+<details>
+<summary>📢 <b>Ads and suggestions</b> · Safe</summary>
+
+Apps that install themselves, suggestions in Start and Settings, tips popups, lock screen tips, ads in File Explorer, "finish setting up your PC" screens.
+</details>
+
+<details>
+<summary>🕵️ <b>Tracking</b> · Safe</summary>
+
+Telemetry service, advertising ID, activity history, typing and handwriting collection, feedback popups, and 9 hidden background tasks that gather usage data.
+</details>
+
+<details>
+<summary>🔎 <b>Web junk in Start search</b> · Safe</summary>
+
+Bing results and web suggestions. Searching your own PC still works.
+</details>
+
+<details>
+<summary>🧠 <b>Things eating RAM</b> · Safe</summary>
+
+Widgets and News, Edge running after you close it, Game Bar background recording.
+Edge will show "managed by your organization". That is only because of these two settings.
+</details>
+
+<details>
+<summary>🖱️ <b>Gaming annoyances</b> · Safe</summary>
+
+Mouse acceleration, and the Sticky Keys / Filter Keys popups that can appear mid-round when you hold or tap Shift.
+</details>
+
+<details>
+<summary>🔴 <b>Extra, only in Aggressive</b> · read before choosing</summary>
+
+| Turned off | What stops working |
+|---|---|
+| 🎮 Xbox services | **Game Pass** and Xbox games |
+| 🖨️ Printing | **All printing**, including Print to PDF |
+| 🔍 Search indexing | Search gets slower |
+| 📍 Location, phone, SMS | Maps location, Find my device, texting from PC |
+| 📱 Store apps in background | Their notifications |
+| 🤖 Recall, Copilot sidebar, Cortana | Those assistants |
+| 🌐 Chrome in background | Chrome closes fully (shows "managed") |
+| 🧪 Insider service | **Windows Insider** builds |
+| 🐞 Error reporting | Crash reports to Microsoft |
+| ✨ Animations and transparency | Windows looks plainer |
+
+</details>
+
+<details>
+<summary>🗑️ <b>Preinstalled apps</b> · menu option 6, asks first</summary>
+
+News, Weather, Solitaire, Clipchamp, Maps, Skype, People, Tips, 3D Viewer, Cortana, Copilot, Dev Home and others (20 in total). Their data is deleted; reinstall from Microsoft Store if you want one back.
+</details>
+
+<details>
+<summary>⏱️ <b>Programs that start with Windows</b> · menu option 5</summary>
+
+Shows your startup list and you pick which ones to disable.
+</details>
+
+The exact list of every setting is in [`src/tweaks.psd1`](src/tweaks.psd1). Delete a line to skip it.
+
+> 💡 **What to expect:** this frees memory and stops background work, which you notice most with 8 to 16 GB RAM. I found no controlled test showing that turning off services raises FPS. For FPS, change the [CS2 settings](#cs2).
+
+<a id="session"></a>
+## 🎮 Game mode: before a match
+
+Double-click **`GameSession.bat`** (normally, not as administrator). It shows background apps such as OneDrive, Teams, Spotify and other game launchers, asks, closes them, starts CS2, and reopens them when you quit. Browsers and Discord are left alone.
+
+<a id="cs2"></a>
+## ⚙️ CS2 settings
+
+| Setting | Choose | Why |
 |---|---|---|
-| Telemetry, maps and retail demo services | off | off |
-| Game Bar recording, ads, promoted apps, Widgets / News | off | off |
-| Mouse acceleration | off | off |
-| High performance power plan (desktops only) | yes | yes |
-| Xbox services | | off, **breaks Game Pass** |
-| Print spooler, fax | | off, **breaks printing** |
-| Search indexing, location, phone, media sharing | | off |
-| Store apps in background, Recall, Copilot sidebar, visual effects | | off |
+| 🌑 Global Shadow Quality | Low / Medium | Very High costs about 22 % FPS |
+| 🪞 Multisampling (MSAA) | CMAA2 or 2x | 4x costs about 12 %, 8x about 18 % |
+| 🌫️ Ambient Occlusion | Off | about 5 % |
+| 🎨 Shader Detail | Low | about 5 % |
+| ⚡ NVIDIA Reflex | On | less input delay |
 
-The full list, with what each item costs you, is in [`src/tweaks.psd1`](src/tweaks.psd1). Delete a line to skip it.
+Numbers from [ThourCS2, 2025](https://x.com/ThourCS2/status/1959911437918216201), read through search summaries.
 
-Removed Store apps are the one thing `-Restore` cannot bring back; reinstall them from Microsoft Store. Startup choices and registry changes are restored. The backup is in `%LOCALAPPDATA%\CS2Boost\state.json`.
+<details>
+<summary>🖥️ Monitor, launch option and NVIDIA panel</summary>
 
-## Before each match: `GameSession.bat`
+- **G-Sync monitor:** G-Sync on, V-Sync on in NVIDIA settings (off in game), Reflex on
+- **No G-Sync:** V-Sync off, Reflex on
+- **Launch option:** `+exec autoexec`, after copying [`cs2/autoexec.cfg`](cs2/autoexec.cfg) to `...\Counter-Strike Global Offensive\game\csgo\cfg\`
+- **Do not use:** `-tickrate`, `-threads`, `-allow_third_party_software`
+- **NVIDIA settings for cs2.exe:** Low Latency Mode off, Texture filtering "High performance", Threaded optimization auto
 
-The most direct way to free RAM. It lists running background apps (OneDrive, Teams, Spotify, other game launchers and so on), asks, closes them, starts CS2 and reopens them when you quit. Browsers and Discord are left alone; edit `SessionProcesses` in `src/tweaks.psd1`. Do **not** run it as administrator.
+</details>
 
-## CS2 settings
+<a id="driver"></a>
+## 🟩 NVIDIA driver
 
-**Launch option:** `+exec autoexec` and copy [`cs2/autoexec.cfg`](cs2/autoexec.cfg) to `...\Counter-Strike Global Offensive\game\csgo\cfg\`.
-Skip `-tickrate`, `-threads` and `-allow_third_party_software` (the last one leaves Trusted Mode).
-
-**Video:**
-
-| Setting | Suggestion | Reported cost of the higher option |
-|---|---|---|
-| Global shadow quality | Low / Medium | Very High: −22.5 % average FPS |
-| MSAA | CMAA2 or 2x | 4x: −12.2 %, 8x: −17.9 % |
-| Ambient occlusion | Disabled | Medium/High: about −5 % |
-| Shader detail | Low | High: about −5 % |
-| HDR | Performance | Quality: −2.7 % |
-| NVIDIA Reflex | Enabled | lower input latency |
-
-Figures are from [ThourCS2's 2025 test](https://x.com/ThourCS2/status/1959911437918216201) (Dust2 benchmark, 1280x960, hardware not confirmed; read through search summaries, not verified against the original post). Shadows also affect what you can see, so do not go lower than you can play with.
-
-**G-Sync monitor:** G-Sync on, V-Sync **on in the NVIDIA settings** (off in game), Reflex on.
-**No VRR:** V-Sync off, Reflex on.
-**NVIDIA profile for cs2.exe:** Low Latency Mode off (Reflex replaces it), Texture filtering quality "High performance", Threaded optimization auto.
-
-## NVIDIA driver
-
-| GPU (Windows 11) | Driver (2026-12-08) | Fallback |
+| Your card (Windows 11) | Install | If it causes problems |
 |---|---|---|
 | **RTX 50** | **621.47** | 617.42 |
 | **RTX 40** | **621.47** | 617.42 |
@@ -96,49 +166,66 @@ Figures are from [ThourCS2's 2025 test](https://x.com/ThourCS2/status/1959911437
 | RTX 20 / GTX 16 | **621.47** | 617.42 |
 | GTX 10 and older | **582.78** | |
 
-No driver is proven faster in CS2; this choice is about security and support. Evidence, the one benchmark that exists and why old "golden" drivers are a bad idea: **[docs/DRIVERS.md](docs/DRIVERS.md)**. Run `.\Driver.ps1` to check yours.
+*Checked 2026-12-08.* No driver is proven faster in CS2; these are chosen for security and support. Run `.\Driver.ps1` to check yours. [Evidence →](docs/DRIVERS.md)
 
-## Before / after benchmarks
+<a id="bench"></a>
+## 📊 Before / after benchmarks
 
-| GPU | Change | Before | After | Source |
+| Card | Change | Before | After | Who measured |
 |---|---|---|---|---|
-| RTX 3060 | Reflex off → on, latency | 16 ms | 11 ms | NVIDIA's own data, 2023 |
-| RTX 4070 | Reflex off → on, latency | 10 ms | 8 ms | NVIDIA's own data, 2023 |
-| RTX 5070 | Driver hotfix, 1% low | 297.1 FPS | 331.6 FPS | one tester, 2025 |
+| RTX 3060 | Reflex off → on (delay) | 16 ms | **11 ms** | NVIDIA, 2023 |
+| RTX 4070 | Reflex off → on (delay) | 10 ms | **8 ms** | NVIDIA, 2023 |
+| RTX 5070 | Driver hotfix (1% low) | 297.1 FPS | **331.6 FPS** | one tester, 2025 |
 
-These are **not** results of this tool, which has not been benchmarked yet. Sources, RTX 30/40/50 reference runs and how to make your own report: **[docs/BENCHMARKS.md](docs/BENCHMARKS.md)**.
+⚠️ These are **not** results of this tool. It has not been benchmarked yet. [All data →](docs/BENCHMARKS.md)
 
-## What other tweaks measure
-
-From [9Erza's CS2 guide](https://github.com/9Erza/CS2-Optimization-Guide): Ryzen 7 7800X3D, **Radeon** RX 9070 XT, Windows 11, CS2, average / 1% low.
-
-| Change | Result | Verdict |
-|---|---|---|
-| HAGS on vs off | 900.1 / 287.8 vs 893.6 / 285.3 | noise |
-| Game Mode on vs off | 900.1 / 287.8 vs 894.4 / 284.7 | noise |
-| High performance vs Balanced plan | 890.6 / 284.1 vs 894.8 / 285.1 | noise |
-| Memory Integrity on vs off | 874.6 / 273.6 vs 900.1 / 287.8 | about 3–5 % cost |
-
-This is a weak source: the same baseline run appears to be reused across several tables. This tool keeps Memory Integrity **on** regardless, for FACEIT and for security.
-
-**Deliberately not included:** `bcdedit` timer tweaks ([Microsoft: debugging only](https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/bcdedit--set)), disabling the page file ([risks crashes](https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/introduction-to-the-page-file)), disabling SysMain ([mixed results](https://www.windowslatest.com/2026/10/26/everyone-says-disabling-sysmain-speeds-up-windows-11-so-i-benchmarked-it-on-two-pcs-k4l9/)), standby list cleaners, MPO and Nagle hacks.
-
-## Prove it on your PC
-
-Open an **administrator** PowerShell in this folder:
+<details>
+<summary>🧪 Measure your own PC (administrator PowerShell, CS2 on a benchmark map)</summary>
 
 ```powershell
 Set-ExecutionPolicy -Scope Process Bypass
-.\Measure.ps1 -Name before -Fps      # CS2 open on an FPS benchmark workshop map
-.\Optimize.ps1 -Profile Aggressive   # then restart Windows
+.\Measure.ps1 -Name before -Fps
+.\Optimize.ps1 -Profile Aggressive      # restart Windows afterwards
 .\Measure.ps1 -Name after -Fps
-.\Measure.ps1 -Compare before,after
+.\Measure.ps1 -Compare before,after     # report with a chart
 ```
 
-It records processes, services, RAM and the median of three CS2 captures (average, 1% and 0.1% low) using [Intel PresentMon](https://github.com/GameTechDev/PresentMon), downloaded once and checked against a pinned SHA-256. Without `-Fps` it records only the system numbers. Measure at the same moment after boot both times.
+Uses [Intel PresentMon](https://github.com/GameTechDev/PresentMon), downloaded once and checked against a fixed SHA-256.
+</details>
 
-## Status
+<details>
+<summary>🧯 Popular tweaks left out on purpose</summary>
 
-Backup, restore, frame statistics and driver logic have automated tests (`Invoke-Pester .\tests`). The FPS capture path of `Measure.ps1` has not yet been run against a live game, and the profiles have not been benchmarked end to end. Issues and your before/after results are welcome.
+| Tweak | Why not |
+|---|---|
+| `bcdedit` timer tricks | [Microsoft: for debugging only](https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/bcdedit--set) |
+| Disabling the page file | [Can cause crashes](https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/introduction-to-the-page-file) |
+| Disabling SysMain | [Mixed results](https://www.windowslatest.com/2026/10/26/everyone-says-disabling-sysmain-speeds-up-windows-11-so-i-benchmarked-it-on-two-pcs-k4l9/) |
+| Disabling Memory Integrity | Breaks FACEIT and weakens security |
+| RAM "cleaners", MPO and Nagle hacks | No good evidence |
+
+</details>
+
+<a id="undo"></a>
+## ↩️ Undo
+
+Open `Run.bat` and press **7**, then restart. Settings, tasks and startup choices come back. Removed apps do not: reinstall them from Microsoft Store.
+
+<details>
+<summary>❓ Questions</summary>
+
+**Will I get banned?** The tool changes Windows settings only. It does not touch game files or memory.
+
+**Where is the backup?** `%LOCALAPPDATA%\CS2Boost\state.json`
+
+**The prompt asked for another account's password.** Then personal settings go to that account. Sign in with an administrator account instead.
+
+**How do I update?** `git -C CS2-Windows-Boost pull`
+
+</details>
+
+---
+
+**Status:** backup, restore, statistics, driver and report logic have automated tests (`Invoke-Pester .\tests`). Applying a full profile on a real PC and the FPS capture have not been tried yet, so please report problems.
 
 Use at your own risk. Not affiliated with Valve, NVIDIA or FACEIT. [MIT license](LICENSE).
