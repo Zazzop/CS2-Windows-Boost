@@ -25,6 +25,18 @@ This is the `extreme` branch, for **gaming-only PCs**. Do not use it on a work o
 
 Menu **9** applies everything in Aggressive plus the items below, and asks you to type `EXTREME` first. Antivirus, Windows Update, Memory Integrity and Secure Boot **still stay on**.
 
+### 🧊 LTSC mode
+
+Extreme now trims Windows close to an **LTSC** install: 136 settings and 22 background tasks. Diagnostics, troubleshooters, Phone Link, sync, hotspot, Miracast and more go off, and services are grouped into fewer `svchost` processes.
+
+| ✅ Guaranteed to keep working | Why |
+|---|---|
+| 🎮 Steam and CS2 (VAC) | `Steam Client Service` is never touched |
+| 🛡️ FACEIT | `FACEITService`, VBS (`HvHost`), Secure Boot, TPM, updates stay on |
+| 🎧 TeamSpeak | Both Windows audio services stay on |
+
+These services are on a protected list that a test checks. `.\Optimize.ps1 -Status` warns you if anything (this tool, another tool, or you) disabled one of them.
+
 ### ⚡ Input lag and performance
 
 | Change | How sure are we? |
@@ -48,6 +60,11 @@ Menu **9** applies everything in Aggressive plus the items below, and asks you t
 | 📋 Nearby sharing, cross-device clipboard | Phone and PC hand-off |
 | 💡 Sensors | Auto brightness and screen rotation on laptops |
 | 🪪 Smart cards, 🖨️ scanners, 👪 parental controls | Those features |
+| 🩺 Troubleshooters and diagnostics | Windows "Troubleshoot" pages |
+| 👆 Windows Hello biometrics | Fingerprint and face sign-in (PIN still works) |
+| 📺 Miracast, Wi-Fi Direct, Mobile Hotspot | Those features |
+| 📨 Mail / Calendar / People sync | Those apps |
+| 🌐 IPv6 tunnels (Teredo) | Some VPNs and old Xbox networking |
 
 </details>
 

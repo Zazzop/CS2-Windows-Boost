@@ -25,6 +25,18 @@ Bu `extreme` dalı, **yalnızca oyun için kullanılan** bilgisayarlar içindir.
 
 Menüde **9**, Aggressive'deki her şeye ek olarak aşağıdakileri uygular ve önce `EXTREME` yazmanı ister. Antivirüs, Windows Update, Memory Integrity ve Secure Boot **yine açık kalır**.
 
+### 🧊 LTSC modu
+
+Extreme artık Windows'u **LTSC** kurulumuna yakın bir hale getiriyor: 136 ayar ve 22 arka plan görevi. Tanılama, sorun gidericiler, Telefon Bağlantısı, eşitleme, hotspot, Miracast ve daha fazlası kapanır; servisler daha az `svchost` process'inde toplanır.
+
+| ✅ Çalışmaya devam etmesi garanti | Neden |
+|---|---|
+| 🎮 Steam ve CS2 (VAC) | `Steam Client Service`'e hiç dokunulmaz |
+| 🛡️ FACEIT | `FACEITService`, VBS (`HvHost`), Secure Boot, TPM ve güncellemeler açık kalır |
+| 🎧 TeamSpeak | İki Windows ses servisi de açık kalır |
+
+Bu servisler korumalı bir listede ve bir test bunu denetliyor. Bu araç, başka bir araç ya da sen bunlardan birini kapatırsan `.\Optimize.ps1 -Status` uyarır.
+
 ### ⚡ Input lag ve performans
 
 | Değişiklik | Ne kadar eminiz? |
@@ -48,6 +60,11 @@ Menüde **9**, Aggressive'deki her şeye ek olarak aşağıdakileri uygular ve �
 | 📋 Yakınla paylaşım, cihazlar arası pano | Telefon ve PC arası aktarım |
 | 💡 Sensörler | Laptopta otomatik parlaklık ve ekran döndürme |
 | 🪪 Akıllı kart, 🖨️ tarayıcı, 👪 aile denetimi | Bu özellikler |
+| 🩺 Sorun gidericiler ve tanılama | Windows "Sorun gider" sayfaları |
+| 👆 Windows Hello biyometrik | Parmak izi ve yüz ile giriş (PIN çalışır) |
+| 📺 Miracast, Wi-Fi Direct, Mobil Hotspot | Bu özellikler |
+| 📨 Posta / Takvim / Kişiler eşitlemesi | Bu uygulamalar |
+| 🌐 IPv6 tünelleri (Teredo) | Bazı VPN'ler ve eski Xbox ağ özellikleri |
 
 </details>
 

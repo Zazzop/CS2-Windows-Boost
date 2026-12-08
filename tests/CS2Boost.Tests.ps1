@@ -281,3 +281,31 @@ Describe 'Low latency power plan' {
         Assert-MockCalled -ModuleName CS2Boost Invoke-PowerCfg -Scope It -ParameterFilter { $Arguments[0] -eq '/delete' -and $Arguments[1] -eq '22222222-2222-2222-2222-222222222222' }
     }
 }
+
+Describe 'LTSC mode keeps games and voice working' {
+    $m = Get-Manifest
+    $extreme = Get-Tweaks -Profile Extreme
+
+    It 'has a keep list covering Steam, FACEIT, audio, network and security' {
+        foreach ($name in 'Steam Client Service', 'FACEIT', 'Audiosrv', 'AudioEndpointBuilder', 'Dhcp', 'Dnscache', 'mpssvc', 'WinDefend', 'wuauserv', 'Winmgmt', 'HvHost') {
+            $m.KeepServices -contains $name | Should Be $true
+        }
+    }
+
+    It 'never disables a service on the keep list' {
+        $hits = $extreme | Where-Object { $_.Path -like 'HKLM:\SYSTEM\CurrentControlSet\Services\*' } |
+            Where-Object { $m.KeepServices -contains ($_.Path -split '\\')[-1] }
+        ($hits | ForEach-Object { $_.Id }) -join ',' | Should BeNullOrEmpty
+    }
+
+    It 'never disables Defender, update, defrag (SSD trim) or time sync tasks' {
+        @($m.Tasks + $m.ExtremeTasks | Where-Object { $_ -match 'Defender|WindowsUpdate|UpdateOrchestrator|Defrag|Time Synchronization|TPM|BitLocker|SystemRestore' }).Count | Should Be 0
+    }
+
+    It 'reports keep-list services that something else disabled' {
+        Mock -ModuleName CS2Boost Get-ServiceStart { if ($Name -eq 'Audiosrv') { 4 } elseif ($Name -eq 'FACEIT') { $null } else { 2 } }
+        $problems = @(Get-KeepServiceProblems -Names 'Audiosrv', 'FACEIT', 'Dhcp')
+        $problems.Count | Should Be 1
+        $problems[0].Service | Should Be 'Audiosrv'
+    }
+}

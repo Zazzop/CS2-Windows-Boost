@@ -159,6 +159,20 @@ function Restore-Tweaks {
     else { Remove-Item -LiteralPath $StatePath -Force -ErrorAction SilentlyContinue }
 }
 
+# --- Services that must keep working ----------------------------------------------
+
+function Get-ServiceStart($Name) {
+    (Get-ItemProperty -LiteralPath "HKLM:\SYSTEM\CurrentControlSet\Services\$Name" -Name Start -ErrorAction SilentlyContinue).Start
+}
+
+# Installed keep-list services that are disabled (by this tool, another tool or by hand).
+function Get-KeepServiceProblems {
+    param([Parameter(Mandatory)][string[]]$Names)
+    foreach ($n in $Names) {
+        if ((Get-ServiceStart $n) -eq 4) { [pscustomobject]@{ Service = $n; Problem = 'Disabled' } }
+    }
+}
+
 # --- Scheduled tasks ----------------------------------------------------------
 
 function Split-TaskName($FullName) {
@@ -398,4 +412,4 @@ function New-ComparisonReport {
 
 Export-ModuleMember -Function Get-Manifest, Get-Tweaks, Invoke-Tweaks, Restore-Tweaks, Set-HighPerformancePlan,
     Get-StartupItems, Disable-StartupItem, Import-FrameTimes, Get-FrameStats, Get-SystemSnapshot,
-    Get-GpuFamily, ConvertTo-NvidiaVersion, Get-DriverAdvice, New-ComparisonReport, Disable-Tasks, Get-Cs2Exe, New-LowLatencyPlan
+    Get-GpuFamily, ConvertTo-NvidiaVersion, Get-DriverAdvice, New-ComparisonReport, Disable-Tasks, Get-Cs2Exe, New-LowLatencyPlan, Get-KeepServiceProblems

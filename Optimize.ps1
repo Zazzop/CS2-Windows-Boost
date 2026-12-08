@@ -43,6 +43,9 @@ function Show-Status {
     $vbs = if ($dg) { $dg.VirtualizationBasedSecurityStatus -eq 2 } else { 'unknown' }
     $hvci = if ($dg) { $dg.SecurityServicesRunning -contains 2 } else { 'unknown' }
     "Secure Boot: $secureBoot   TPM ready: $tpm   VBS running: $vbs   Memory Integrity running: $hvci"
+    $broken = @(Get-KeepServiceProblems -Names (Get-Manifest).KeepServices)
+    if ($broken.Count) { Write-Host "WARNING, needed for CS2 / FACEIT / TeamSpeak but disabled: $($broken.Service -join ', ')" -ForegroundColor Red }
+    else { 'CS2 / FACEIT / TeamSpeak services: OK' }
 }
 
 function Invoke-Profile([string]$Name, [bool]$Preview) {
@@ -56,7 +59,10 @@ function Invoke-Profile([string]$Name, [bool]$Preview) {
         catch { Write-Warning "No system restore point: $($_.Exception.Message) The script's own backup still works." }
     }
     $results = @(Invoke-Tweaks -Tweaks (Get-Tweaks -Profile $Name) -StatePath $StatePath -DryRun:$Preview)
-    $results += Disable-Tasks -Tasks (Get-Manifest).Tasks -StatePath $StatePath -DryRun:$Preview
+    $manifest = Get-Manifest
+    $taskList = @($manifest.Tasks)
+    if ($Name -eq 'Extreme') { $taskList += $manifest.ExtremeTasks }
+    $results += Disable-Tasks -Tasks $taskList -StatePath $StatePath -DryRun:$Preview
     if ($Name -eq 'Extreme') { $results += New-LowLatencyPlan -StatePath $StatePath -DryRun:$Preview }
     else { $results += Set-HighPerformancePlan -StatePath $StatePath -DryRun:$Preview }
     $results | Format-Table Id, Status, Why -AutoSize -Wrap | Out-Host
@@ -66,7 +72,7 @@ function Invoke-Profile([string]$Name, [bool]$Preview) {
 function Invoke-Restore {
     Assert-Admin
     if (-not (Test-Path $StatePath)) { Write-Host 'Nothing to restore.'; return }
-    Restore-Tweaks -Tweaks (Get-Tweaks -Profile Extreme) -Tasks (Get-Manifest).Tasks -StatePath $StatePath | Format-Table -AutoSize | Out-Host
+    Restore-Tweaks -Tweaks (Get-Tweaks -Profile Extreme) -Tasks ((Get-Manifest).Tasks + (Get-Manifest).ExtremeTasks) -StatePath $StatePath | Format-Table -AutoSize | Out-Host
     Write-Host 'Restart Windows to finish. Removed Store apps must be reinstalled from Microsoft Store.' -ForegroundColor Green
 }
 

@@ -147,6 +147,34 @@
         @{ Id = 'svc.TermService'; Service = 'TermService'; Value = 4; Why = 'BREAKS Remote Desktop into this PC' }
         @{ Id = 'svc.UmRdpService'; Service = 'UmRdpService'; Value = 4; Why = 'BREAKS Remote Desktop device redirection' }
         @{ Id = 'svc.AssignedAccessManagerSvc'; Service = 'AssignedAccessManagerSvc'; Value = 4; Why = 'BREAKS kiosk mode' }
+
+        # --- LTSC-like: services an LTSC install would not miss ---
+        @{ Id = 'svc.DPS'; Service = 'DPS'; Value = 4; Why = 'BREAKS Windows troubleshooters' }
+        @{ Id = 'svc.WdiServiceHost'; Service = 'WdiServiceHost'; Value = 4; Why = 'BREAKS Windows troubleshooters' }
+        @{ Id = 'svc.WdiSystemHost'; Service = 'WdiSystemHost'; Value = 4; Why = 'BREAKS Windows troubleshooters' }
+        @{ Id = 'svc.TroubleshootingSvc'; Service = 'TroubleshootingSvc'; Value = 4; Why = 'No recommended troubleshooting' }
+        @{ Id = 'svc.wercplsupport'; Service = 'wercplsupport'; Value = 4; Why = 'No problem reports page' }
+        @{ Id = 'svc.iphlpsvc'; Service = 'iphlpsvc'; Value = 4; Why = 'BREAKS IPv6 transition tunnels (Teredo, some VPNs)' }
+        @{ Id = 'svc.lmhosts'; Service = 'lmhosts'; Value = 4; Why = 'BREAKS old NetBIOS name lookups on home networks' }
+        @{ Id = 'svc.NcdAutoSetup'; Service = 'NcdAutoSetup'; Value = 4; Why = 'No automatic setup of network devices' }
+        @{ Id = 'svc.AJRouter'; Service = 'AJRouter'; Value = 4; Why = 'BREAKS AllJoyn smart home devices' }
+        @{ Id = 'svc.ALG'; Service = 'ALG'; Value = 4; Why = 'BREAKS legacy Internet Connection Sharing protocols' }
+        @{ Id = 'svc.SharedAccess'; Service = 'SharedAccess'; Value = 4; Why = 'BREAKS Mobile Hotspot and connection sharing' }
+        @{ Id = 'svc.WFDSConMgrSvc'; Service = 'WFDSConMgrSvc'; Value = 4; Why = 'BREAKS Miracast and Wi-Fi Direct' }
+        @{ Id = 'svc.CscService'; Service = 'CscService'; Value = 4; Why = 'BREAKS Offline Files' }
+        @{ Id = 'svc.NetTcpPortSharing'; Service = 'NetTcpPortSharing'; Value = 4; Why = 'BREAKS .NET TCP port sharing (rare)' }
+        @{ Id = 'svc.PrintNotify'; Service = 'PrintNotify'; Value = 4; Why = 'No printer notifications' }
+        @{ Id = 'svc.RasAuto'; Service = 'RasAuto'; Value = 4; Why = 'No automatic dial-up / VPN connection' }
+        @{ Id = 'svc.GraphicsPerfSvc'; Service = 'GraphicsPerfSvc'; Value = 4; Why = 'Task Manager stops showing some GPU data' }
+        @{ Id = 'svc.CDPSvc'; Service = 'CDPSvc'; Value = 4; Why = 'BREAKS Phone Link, Nearby sharing, cloud clipboard' }
+        @{ Id = 'svc.CDPUserSvc'; Service = 'CDPUserSvc'; Value = 4; Why = 'BREAKS Phone Link, Nearby sharing, cloud clipboard' }
+        @{ Id = 'svc.OneSyncSvc'; Service = 'OneSyncSvc'; Value = 4; Why = 'BREAKS Mail, Calendar and People sync' }
+        @{ Id = 'svc.PimIndexMaintenanceSvc'; Service = 'PimIndexMaintenanceSvc'; Value = 4; Why = 'BREAKS contact search in Mail and People' }
+        @{ Id = 'svc.WbioSrvc'; Service = 'WbioSrvc'; Value = 4; Why = 'BREAKS Windows Hello fingerprint and face sign-in' }
+        @{ Id = 'ram.svchost'; Path = 'HKLM:\SYSTEM\CurrentControlSet\Control'; Name = 'SvcHostSplitThresholdInKB'; Kind = 'DWord'; Value = -1; Why = 'Groups services into fewer svchost processes (fewer processes; one crash can take a group down)' }
+        @{ Id = 'ai.recallenable'; Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsAI'; Name = 'AllowRecallEnablement'; Kind = 'DWord'; Value = 0; Why = 'Recall cannot be turned on' }
+        @{ Id = 'ai.clicktodo'; Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsAI'; Name = 'DisableClickToDo'; Kind = 'DWord'; Value = 1; Why = 'Click to Do off' }
+        @{ Id = 'x.ink'; Path = 'HKLM:\SOFTWARE\Policies\Microsoft\WindowsInkWorkspace'; Name = 'AllowWindowsInkWorkspace'; Kind = 'DWord'; Value = 0; Why = 'Windows Ink Workspace off' }
     )
 
     # Extra apps offered by -RemoveBloat on this branch, on top of Bloat.
@@ -160,6 +188,37 @@
         'Microsoft.StartExperiencesApp', 'king.com.CandyCrushSaga', 'king.com.CandyCrushSodaSaga', 'BytedancePte.Ltd.TikTok',
         'FACEBOOK.FACEBOOK', 'Facebook.InstagramBeta', '7EE7776C.LinkedInforWindows', 'AmazonVideo.PrimeVideo',
         '4DF9E0F8.Netflix', 'Disney.37853FC22B2CE'
+    )
+
+    # Never disabled: CS2 / Steam (VAC), FACEIT, TeamSpeak audio, network, security, updates, sign-in.
+    # Optimize.ps1 -Status warns if any of them is disabled.
+    KeepServices = @(
+        'Steam Client Service', 'FACEITService', 'FACEIT', 'Audiosrv', 'AudioEndpointBuilder', 'Dhcp',
+        'Dnscache', 'nsi', 'NlaSvc', 'netprofm', 'Wcmsvc', 'WlanSvc',
+        'mpssvc', 'BFE', 'WinDefend', 'WdNisSvc', 'SecurityHealthService', 'wscsvc',
+        'SgrmBroker', 'wuauserv', 'UsoSvc', 'BITS', 'TrustedInstaller', 'WaaSMedicSvc',
+        'DoSvc', 'CryptSvc', 'Winmgmt', 'EventLog', 'HvHost', 'vmcompute',
+        'TokenBroker', 'TextInputManagementService', 'W32Time', 'WpnService', 'AppXSVC', 'ClipSVC',
+        'InstallService', 'ProfSvc', 'Schedule', 'RpcSs', 'PlugPlay', 'Themes',
+        'WManSvc', 'DusmSvc', 'edgeupdate', 'edgeupdatem', 'bthserv', 'BthAvctpSvc',
+        'SysMain', 'UnistoreSvc', 'UserDataSvc'
+    )
+
+    # Extra telemetry / diagnostics tasks disabled by Extreme.
+    ExtremeTasks = @(
+        '\Microsoft\Windows\Windows Error Reporting\QueueReporting'
+        '\Microsoft\Windows\CloudExperienceHost\CreateObjectTask'
+        '\Microsoft\Windows\Application Experience\StartupAppTask'
+        '\Microsoft\Windows\Application Experience\PcaPatchDbTask'
+        '\Microsoft\Windows\Application Experience\MareBackup'
+        '\Microsoft\Windows\Maintenance\WinSAT'
+        '\Microsoft\Windows\Power Efficiency Diagnostics\AnalyzeSystem'
+        '\Microsoft\Windows\NetTrace\GatherNetworkInfo'
+        '\Microsoft\Windows\Shell\FamilySafetyMonitor'
+        '\Microsoft\Windows\Shell\FamilySafetyRefreshTask'
+        '\Microsoft\Windows\DiskFootprint\Diagnostics'
+        '\Microsoft\Windows\Location\Notifications'
+        '\Microsoft\XblGameSave\XblGameSaveTask'
     )
 
     # Optional, only with -RemoveBloat. Removal deletes app data; reinstall from Microsoft Store.
