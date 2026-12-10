@@ -40,7 +40,7 @@ Menu **9** applies everything in Aggressive plus the items below, and asks you t
 
 ### 🧊 LTSC mode
 
-Extreme now trims Windows close to an **LTSC** install: 136 settings and 22 background tasks. Diagnostics, troubleshooters, Phone Link, sync, hotspot, Miracast and more go off, and services are grouped into fewer `svchost` processes.
+Extreme now trims Windows close to an **LTSC** install: 161 settings and 22 background tasks. Diagnostics, troubleshooters, Phone Link, sync, hotspot, Miracast and more go off, and services are grouped into fewer `svchost` processes.
 
 | ✅ Guaranteed to keep working | Why |
 |---|---|
@@ -78,6 +78,10 @@ These services are on a protected list that a test checks. `.\Optimize.ps1 -Stat
 | 📺 Miracast, Wi-Fi Direct, Mobile Hotspot | Those features |
 | 📨 Mail / Calendar / People sync | Those apps |
 | 🌐 IPv6 tunnels (Teredo) | Some VPNs and old Xbox networking |
+| 🛠️ Remote management (WinRM, remote registry, work domain sign-in) | Managing this PC from another one |
+| 💾 File History, Windows Backup, system images | Built-in backups (copy files by hand or use another tool) |
+| 📋 Clipboard history (Win+V) | Past clips; Ctrl+C / Ctrl+V still work |
+| 🔒 Dynamic Lock, WebDAV and iSCSI drives, Network Map | Those features |
 
 </details>
 

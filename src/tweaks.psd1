@@ -171,6 +171,34 @@
         @{ Id = 'svc.OneSyncSvc'; Service = 'OneSyncSvc'; Value = 4; Why = 'BREAKS Mail, Calendar and People sync' }
         @{ Id = 'svc.PimIndexMaintenanceSvc'; Service = 'PimIndexMaintenanceSvc'; Value = 4; Why = 'BREAKS contact search in Mail and People' }
         @{ Id = 'svc.WbioSrvc'; Service = 'WbioSrvc'; Value = 4; Why = 'BREAKS Windows Hello fingerprint and face sign-in' }
+
+        # --- Full trim: remote management, backup, peer networking, leftovers ---
+        # Checked against CS2, FACEIT and TeamSpeak. Missing services are skipped (NotInstalled).
+        @{ Id = 'svc.WinRM'; Service = 'WinRM'; Value = 4; Why = 'BREAKS PowerShell remoting into this PC' }
+        @{ Id = 'svc.RemoteRegistry'; Service = 'RemoteRegistry'; Value = 4; Why = 'BREAKS editing this PC''s registry from another PC' }
+        @{ Id = 'svc.RemoteAccess'; Service = 'RemoteAccess'; Value = 4; Why = 'BREAKS Routing and Remote Access (server feature)' }
+        @{ Id = 'svc.Wecsvc'; Service = 'Wecsvc'; Value = 4; Why = 'BREAKS event log forwarding' }
+        @{ Id = 'svc.Netlogon'; Service = 'Netlogon'; Value = 4; Why = 'BREAKS signing in to a work domain (home PCs do not use it)' }
+        @{ Id = 'svc.WebClient'; Service = 'WebClient'; Value = 4; Why = 'BREAKS WebDAV network drives' }
+        @{ Id = 'svc.MSiSCSI'; Service = 'MSiSCSI'; Value = 4; Why = 'BREAKS iSCSI network disks' }
+        @{ Id = 'svc.SNMPTrap'; Service = 'SNMPTrap'; Value = 4; Why = 'BREAKS SNMP trap messages (network admin tools)' }
+        @{ Id = 'svc.lltdsvc'; Service = 'lltdsvc'; Value = 4; Why = 'BREAKS the Network Map view' }
+        @{ Id = 'svc.p2psvc'; Service = 'p2psvc'; Value = 4; Why = 'BREAKS old peer networking' }
+        @{ Id = 'svc.p2pimsvc'; Service = 'p2pimsvc'; Value = 4; Why = 'BREAKS old peer networking' }
+        @{ Id = 'svc.PNRPsvc'; Service = 'PNRPsvc'; Value = 4; Why = 'BREAKS old peer name resolution' }
+        @{ Id = 'svc.PNRPAutoReg'; Service = 'PNRPAutoReg'; Value = 4; Why = 'BREAKS old peer name resolution' }
+        @{ Id = 'svc.fhsvc'; Service = 'fhsvc'; Value = 4; Why = 'BREAKS File History backups' }
+        @{ Id = 'svc.SDRSVC'; Service = 'SDRSVC'; Value = 4; Why = 'BREAKS Backup and Restore (Windows 7)' }
+        @{ Id = 'svc.wbengine'; Service = 'wbengine'; Value = 4; Why = 'BREAKS system image backups' }
+        @{ Id = 'svc.cbdhsvc'; Service = 'cbdhsvc'; Value = 4; Why = 'BREAKS clipboard history (Win+V); Ctrl+C / Ctrl+V still work' }
+        @{ Id = 'svc.NaturalAuthentication'; Service = 'NaturalAuthentication'; Value = 4; Why = 'BREAKS Dynamic Lock (lock when your phone leaves)' }
+        @{ Id = 'svc.CertPropSvc'; Service = 'CertPropSvc'; Value = 4; Why = 'BREAKS smart card certificates' }
+        @{ Id = 'svc.DisplayEnhancementService'; Service = 'DisplayEnhancementService'; Value = 4; Why = 'BREAKS laptop content-adaptive brightness' }
+        @{ Id = 'svc.spectrum'; Service = 'spectrum'; Value = 4; Why = 'BREAKS Windows Mixed Reality spatial input' }
+        @{ Id = 'svc.SharedRealitySvc'; Service = 'SharedRealitySvc'; Value = 4; Why = 'BREAKS Mixed Reality spatial data' }
+        @{ Id = 'svc.PushToInstall'; Service = 'PushToInstall'; Value = 4; Why = 'BREAKS installing Store apps from the web or another device' }
+        @{ Id = 'svc.AxInstSV'; Service = 'AxInstSV'; Value = 4; Why = 'BREAKS installing ActiveX controls' }
+        @{ Id = 'svc.whesvc'; Service = 'whesvc'; Value = 4; Why = 'No Windows Health and Optimized Experiences (24H2+)' }
         @{ Id = 'ram.svchost'; Path = 'HKLM:\SYSTEM\CurrentControlSet\Control'; Name = 'SvcHostSplitThresholdInKB'; Kind = 'DWord'; Value = -1; Why = 'Groups services into fewer svchost processes (fewer processes; one crash can take a group down)' }
         @{ Id = 'ai.recallenable'; Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsAI'; Name = 'AllowRecallEnablement'; Kind = 'DWord'; Value = 0; Why = 'Recall cannot be turned on' }
         @{ Id = 'ai.clicktodo'; Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsAI'; Name = 'DisableClickToDo'; Kind = 'DWord'; Value = 1; Why = 'Click to Do off' }
