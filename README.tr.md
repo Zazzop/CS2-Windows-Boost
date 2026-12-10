@@ -27,7 +27,7 @@ Menüde **9**, Aggressive'deki her şeye ek olarak aşağıdakileri uygular ve �
 
 ### 🧊 LTSC modu
 
-Extreme artık Windows'u **LTSC** kurulumuna yakın bir hale getiriyor: 136 ayar ve 22 arka plan görevi. Tanılama, sorun gidericiler, Telefon Bağlantısı, eşitleme, hotspot, Miracast ve daha fazlası kapanır; servisler daha az `svchost` process'inde toplanır.
+Extreme artık Windows'u **LTSC** kurulumuna yakın bir hale getiriyor: 161 ayar ve 22 arka plan görevi. Tanılama, sorun gidericiler, Telefon Bağlantısı, eşitleme, hotspot, Miracast ve daha fazlası kapanır; servisler daha az `svchost` process'inde toplanır.
 
 | ✅ Çalışmaya devam etmesi garanti | Neden |
 |---|---|
@@ -65,6 +65,10 @@ Bu servisler korumalı bir listede ve bir test bunu denetliyor. Bu araç, başka
 | 📺 Miracast, Wi-Fi Direct, Mobil Hotspot | Bu özellikler |
 | 📨 Posta / Takvim / Kişiler eşitlemesi | Bu uygulamalar |
 | 🌐 IPv6 tünelleri (Teredo) | Bazı VPN'ler ve eski Xbox ağ özellikleri |
+| 🛠️ Uzaktan yönetim (WinRM, uzak kayıt defteri, iş etki alanına giriş) | Bu bilgisayarı başka bir bilgisayardan yönetme |
+| 💾 Dosya Geçmişi, Windows Yedekleme, sistem görüntüsü | Dahili yedekler (dosyaları elle kopyala ya da başka araç kullan) |
+| 📋 Pano geçmişi (Win+V) | Eski kopyalar; Ctrl+C / Ctrl+V çalışır |
+| 🔒 Dinamik Kilit, WebDAV ve iSCSI sürücüleri, Ağ Haritası | Bu özellikler |
 
 </details>
 
