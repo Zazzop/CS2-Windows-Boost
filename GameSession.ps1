@@ -1,13 +1,15 @@
 <#
 .SYNOPSIS
   Frees RAM for one play session: closes background apps, starts CS2, reopens them when you quit.
+  It only looks for cs2.exe by name and never opens the game process.
   Run WITHOUT administrator rights. Edit the list in src\tweaks.psd1 (SessionProcesses).
 #>
 param([switch]$NoLaunch, [switch]$Yes)
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot 'src\CS2Boost.psm1') -Force
 
-$names = (Get-Manifest).SessionProcesses
+$manifest = Get-Manifest
+$names = $manifest.SessionProcesses
 $running = @(Get-Process | Where-Object { $names -contains $_.ProcessName })
 $before = Get-SystemSnapshot
 $reopen = @()
@@ -17,11 +19,20 @@ if ($running.Count) {
         '{0,-24} {1,6:N0} MB' -f $_.Name, (($_.Group | Measure-Object WorkingSet64 -Sum).Sum / 1MB)
     }
     if ($Yes -or (Read-Host "`nSave your work first. Close these apps? (y/N)") -eq 'y') {
-        $reopen = @($running | ForEach-Object { try { $_.Path } catch {} } | Sort-Object -Unique)
+        $paths = @{}
+        foreach ($p in $running) { $paths[$p.Id] = try { $p.Path } catch { $null } }
         $running | ForEach-Object { try { [void]$_.CloseMainWindow() } catch {} }
+        # OneDrive has no window, but a command that lets it finish what it is writing.
+        $oneDrive = $running | Where-Object { $_.ProcessName -eq 'OneDrive' -and $paths[$_.Id] } | Select-Object -First 1
+        if ($oneDrive) { Start-Process $paths[$oneDrive.Id] -ArgumentList '/shutdown' }
         Start-Sleep -Seconds 3
-        $running | ForEach-Object { try { if (-not $_.HasExited) { Stop-Process -Id $_.Id -Force } } catch {} }
+        foreach ($p in $running) {
+            try { if (-not $p.HasExited -and $manifest.SyncProcesses -notcontains $p.ProcessName) { Stop-Process -Id $p.Id -Force } } catch {}
+        }
         Start-Sleep -Seconds 2
+        $left = @($running | Where-Object { try { -not $_.HasExited } catch { $false } })
+        if ($left.Count) { "Still running, not forced: $(($left.ProcessName | Sort-Object -Unique) -join ', ')" }
+        $reopen = @($running | Where-Object { $left -notcontains $_ } | ForEach-Object { $paths[$_.Id] } | Where-Object { $_ } | Sort-Object -Unique)
     }
 } else { 'No listed background apps are running.' }
 
@@ -38,5 +49,8 @@ while (Get-Process cs2 -ErrorAction SilentlyContinue) { Start-Sleep -Seconds 10 
 
 foreach ($path in $reopen) {
     # Store apps cannot be started from their install path; Windows brings them back itself.
-    try { Start-Process $path } catch { "Could not reopen $path" }
+    try {
+        if ($path -like '*\OneDrive.exe') { Start-Process $path -ArgumentList '/background' }   # without opening its folder
+        else { Start-Process $path }
+    } catch { "Could not reopen $path" }
 }

@@ -33,5 +33,8 @@ jobs:
           $r = Invoke-Pester -Script .\tests\CS2Boost.Tests.ps1 -PassThru
           if ($r.FailedCount) { exit 1 }
 
-      - name: Apply and restore on this throwaway machine
+      - name: PresentMon still matches our hash, knows our options and can capture
+        run: .\Measure.ps1 -Check
+
+      - name: Apply and restore on this throwaway machine (prints how long each step takes)
         run: .\tests\RoundTrip.ps1
