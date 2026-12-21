@@ -78,8 +78,9 @@ function Set-TweakValue($Path, $Name, $Kind, $Value) {
     try { Set-RegValue $Path $Name $Kind $Value }
     catch {
         $service = [regex]::Match($Path, '^HKLM:\\SYSTEM\\CurrentControlSet\\Services\\([^\\]+)$').Groups[1].Value
+        if (-not $service -or $Name -ne 'Start') { throw }
         $mode = @{ 2 = 'auto'; 3 = 'demand'; 4 = 'disabled' }[[int]$Value]
-        if (-not $service -or $Name -ne 'Start' -or -not $mode) { throw }
+        if (-not $mode) { throw }
         & sc.exe config $service start= $mode | Out-Null
         if ((Get-RegValue $Path $Name).Value -ne $Value) { throw }
     }
