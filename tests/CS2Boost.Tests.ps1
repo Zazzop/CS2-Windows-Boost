@@ -73,6 +73,14 @@ Describe 'Apply and restore' {
         (Get-ItemProperty $key).Existing | Should Be 7
     }
 
+    It 'keeps no backup entry for a change that failed' {
+        Mock -ModuleName CS2Boost Set-RegValue { throw 'denied' } -ParameterFilter { $Name -eq 'Existing' }
+        $r = Invoke-Tweaks -Tweaks $tweaks -StatePath $state
+        $r[0].Status | Should Match '^Failed'
+        $r[1].Status | Should Be 'Applied'
+        @((Get-Content $state -Raw | ConvertFrom-Json) | ForEach-Object { $_.Id }) -join ',' | Should Be 't.missing'
+    }
+
     It 'changes nothing on a dry run' {
         Invoke-Tweaks -Tweaks $tweaks -StatePath $state -DryRun | Out-Null
         (Get-ItemProperty $key).Existing | Should Be 7

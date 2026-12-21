@@ -58,13 +58,31 @@ function Save-State($StatePath, $Entries) {
     ConvertTo-Json -InputObject @($Entries) -Depth 4 | Set-Content -LiteralPath $StatePath -Encoding UTF8
 }
 
-# Records the original value once; later runs never overwrite it.
+# Records the original value once; later runs never overwrite it. Returns $true when it added an entry.
 function Add-Backup($StatePath, $Id, $Path, $Name) {
     $state = @(Read-State $StatePath)
-    if ($state | Where-Object { $_.Id -eq $Id }) { return }
+    if ($state | Where-Object { $_.Id -eq $Id }) { return $false }
     $old = Get-RegValue $Path $Name
     $state += [pscustomobject]@{ Id = $Id; Path = $Path; Name = $Name; Existed = $old.Existed; Value = $old.Value; Kind = $old.Kind }
     Save-State $StatePath $state
+    $true
+}
+
+function Remove-Backup($StatePath, $Id) {
+    $state = @(Read-State $StatePath | Where-Object { $_.Id -ne $Id })
+    if ($state.Count) { Save-State $StatePath $state } else { Remove-Item -LiteralPath $StatePath -Force -ErrorAction SilentlyContinue }
+}
+
+# Some service keys (TrkWks, for example) are read-only even for administrators. The service manager may still change them.
+function Set-TweakValue($Path, $Name, $Kind, $Value) {
+    try { Set-RegValue $Path $Name $Kind $Value }
+    catch {
+        $service = [regex]::Match($Path, '^HKLM:\\SYSTEM\\CurrentControlSet\\Services\\([^\\]+)$').Groups[1].Value
+        $mode = @{ 2 = 'auto'; 3 = 'demand'; 4 = 'disabled' }[[int]$Value]
+        if (-not $service -or $Name -ne 'Start' -or -not $mode) { throw }
+        & sc.exe config $service start= $mode | Out-Null
+        if ((Get-RegValue $Path $Name).Value -ne $Value) { throw }
+    }
 }
 
 function Invoke-Tweaks {
@@ -76,10 +94,14 @@ function Invoke-Tweaks {
         elseif ($current.Existed -and "$($current.Value)" -eq "$($t.Value)") { $status = 'AlreadySet' }
         elseif ($DryRun) { $status = 'WouldApply' }
         else {
+            $added = $false
             try {
-                Add-Backup $StatePath $t.Id $t.Path $t.Name
-                Set-RegValue $t.Path $t.Name $t.Kind $t.Value
-            } catch { $status = "Failed: $($_.Exception.Message)" }
+                $added = Add-Backup $StatePath $t.Id $t.Path $t.Name
+                Set-TweakValue $t.Path $t.Name $t.Kind $t.Value
+            } catch {
+                $status = "Failed: $($_.Exception.Message)"
+                if ($added) { Remove-Backup $StatePath $t.Id }   # nothing changed, so there is nothing to undo
+            }
         }
         [pscustomobject]@{ Id = $t.Id; Status = $status; Why = $t.Why }
     }
@@ -111,7 +133,7 @@ function Restore-Tweaks {
             continue
         }
         try {
-            if ($e.Existed) { Set-RegValue $target.Path $target.Name $e.Kind $e.Value }
+            if ($e.Existed) { Set-TweakValue $target.Path $target.Name $e.Kind $e.Value }
             else { Remove-ItemProperty -LiteralPath $target.Path -Name $target.Name -ErrorAction SilentlyContinue }
             [pscustomobject]@{ Id = $e.Id; Status = 'Restored' }
         } catch {
@@ -212,7 +234,7 @@ function Get-StartupItems {
 # Same effect as the toggle in Task Manager > Startup apps.
 function Disable-StartupItem {
     param([Parameter(Mandatory)]$Item, [Parameter(Mandatory)][string]$StatePath)
-    Add-Backup $StatePath $Item.Id $Item.Approved $Item.Name
+    [void](Add-Backup $StatePath $Item.Id $Item.Approved $Item.Name)
     Set-RegValue $Item.Approved $Item.Name 'Binary' ([byte[]](3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))
 }
 
