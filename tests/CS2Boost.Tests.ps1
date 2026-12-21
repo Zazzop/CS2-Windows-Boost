@@ -105,12 +105,14 @@ Describe 'Apply and restore' {
         (Get-ItemProperty $key).Existing | Should Be 7
     }
 
-    It 'keeps no backup entry for a change that failed' {
-        Mock -ModuleName CS2Boost Set-RegValue { throw 'denied' } -ParameterFilter { $Name -eq 'Existing' }
-        $r = Invoke-Tweaks -Tweaks $tweaks -StatePath $state
-        $r[0].Status | Should Match '^Failed'
-        $r[1].Status | Should Be 'Applied'
-        @((Get-Content $state -Raw | ConvertFrom-Json) | ForEach-Object { $_.Id }) -join ',' | Should Be 't.missing'
+    Context 'with its own mocks' {
+        It 'keeps no backup entry for a change that failed' {
+            Mock -ModuleName CS2Boost Set-RegValue { throw 'denied' } -ParameterFilter { $Name -eq 'Existing' }
+            $r = Invoke-Tweaks -Tweaks $tweaks -StatePath $state
+            $r[0].Status | Should Match '^Failed'
+            $r[1].Status | Should Be 'Applied'
+            @((Get-Content $state -Raw | ConvertFrom-Json) | ForEach-Object { $_.Id }) -join ',' | Should Be 't.missing'
+        }
     }
 
     It 'changes nothing on a dry run' {
@@ -119,19 +121,23 @@ Describe 'Apply and restore' {
         Test-Path $state | Should Be $false
     }
 
-    It 'has every original on disk before the first change' {
-        Mock -ModuleName CS2Boost Set-RegValue { throw "saved: $(@((Get-Content $global:cs2boostTestState -Raw | ConvertFrom-Json) | ForEach-Object { $_.Id }) -join ',')" }
-        $global:cs2boostTestState = $state
-        try { $r = Invoke-Tweaks -Tweaks $tweaks -StatePath $state } finally { Remove-Variable cs2boostTestState -Scope Global }
-        $r[0].Status | Should Match 'saved: t\.existing,t\.missing'
-        $r[1].Status | Should Match 'saved: t\.existing,t\.missing'
-        Test-Path $state | Should Be $false   # nothing changed, so nothing is left to undo
+    Context 'with its own mocks' {
+        It 'has every original on disk before the first change' {
+            Mock -ModuleName CS2Boost Set-RegValue { throw "saved: $(@((Get-Content $global:cs2boostTestState -Raw | ConvertFrom-Json) | ForEach-Object { $_.Id }) -join ',')" }
+            $global:cs2boostTestState = $state
+            try { $r = Invoke-Tweaks -Tweaks $tweaks -StatePath $state } finally { Remove-Variable cs2boostTestState -Scope Global }
+            $r[0].Status | Should Match 'saved: t\.existing,t\.missing'
+            $r[1].Status | Should Match 'saved: t\.existing,t\.missing'
+            Test-Path $state | Should Be $false   # nothing changed, so nothing is left to undo
+        }
     }
 
-    It 'changes nothing when the backup cannot be written' {
-        Mock -ModuleName CS2Boost Write-FileAtomic { throw 'disk full' }
-        { Invoke-Tweaks -Tweaks $tweaks -StatePath $state } | Should Throw 'disk full'
-        (Get-ItemProperty $key).Existing | Should Be 7
+    Context 'with its own mocks' {
+        It 'changes nothing when the backup cannot be written' {
+            Mock -ModuleName CS2Boost Write-FileAtomic { throw 'disk full' }
+            { Invoke-Tweaks -Tweaks $tweaks -StatePath $state } | Should Throw 'disk full'
+            (Get-ItemProperty $key).Existing | Should Be 7
+        }
     }
 
     It 'survives a damaged backup by using the copy before it' {
@@ -171,13 +177,15 @@ Describe 'Apply and restore' {
         }
     }
 
-    It 'reports a restore that did not work and keeps it for the next try' {
-        Invoke-Tweaks -Tweaks $tweaks -StatePath $state | Out-Null
-        Mock -ModuleName CS2Boost Set-RegValue {}   # says nothing, changes nothing
-        $r = @(Restore-Tweaks -Tweaks $tweaks -StatePath $state)
-        ($r | Where-Object { $_.Id -eq 't.existing' }).Status | Should Match '^Failed'
-        ($r | Where-Object { $_.Id -eq 't.missing' }).Status | Should Be 'Restored'
-        @((Get-Content $state -Raw | ConvertFrom-Json) | ForEach-Object { $_.Id }) -join ',' | Should Be 't.existing'
+    Context 'with its own mocks' {
+        It 'reports a restore that did not work and keeps it for the next try' {
+            Invoke-Tweaks -Tweaks $tweaks -StatePath $state | Out-Null
+            Mock -ModuleName CS2Boost Set-RegValue {}   # says nothing, changes nothing
+            $r = @(Restore-Tweaks -Tweaks $tweaks -StatePath $state)
+            ($r | Where-Object { $_.Id -eq 't.existing' }).Status | Should Match '^Failed'
+            ($r | Where-Object { $_.Id -eq 't.missing' }).Status | Should Be 'Restored'
+            @((Get-Content $state -Raw | ConvertFrom-Json) | ForEach-Object { $_.Id }) -join ',' | Should Be 't.existing'
+        }
     }
 
     It 'does not bring a removed service back as an empty key' {
@@ -292,13 +300,15 @@ Describe 'Power plan' {
         }
     }
 
-    It 'refuses where the plan can do harm or is not supported' {
-        Mock -ModuleName CS2Boost Test-ModernStandby { $true }
-        (Set-HighPerformancePlan -StatePath $state).Status | Should Match 'Modern Standby'
-        Mock -ModuleName CS2Boost Get-CpuName { 'AMD Ryzen 9 7950X3D 16-Core Processor' }
-        (Set-HighPerformancePlan -StatePath $state).Status | Should Match 'X3D'
-        Assert-MockCalled -ModuleName CS2Boost Set-ActivePlan -Times 0 -Exactly -Scope It
-        Test-Path $state | Should Be $false
+    Context 'with its own mocks' {
+        It 'refuses where the plan can do harm or is not supported' {
+            Mock -ModuleName CS2Boost Test-ModernStandby { $true }
+            (Set-HighPerformancePlan -StatePath $state).Status | Should Match 'Modern Standby'
+            Mock -ModuleName CS2Boost Get-CpuName { 'AMD Ryzen 9 7950X3D 16-Core Processor' }
+            (Set-HighPerformancePlan -StatePath $state).Status | Should Match 'X3D'
+            Assert-MockCalled -ModuleName CS2Boost Set-ActivePlan -Times 0 -Exactly -Scope It
+            Test-Path $state | Should Be $false
+        }
     }
 
     It 'applies on request, remembers your plan and puts it back' {
@@ -329,16 +339,20 @@ Describe 'Power plan' {
 }
 
 Describe 'Signed-in user' {
-    It 'notices that another account elevated the window' {
-        Mock -ModuleName CS2Boost Get-ShellOwners { [pscustomobject]@{ Sid = 'S-1-5-21-1-2-3-1001'; Name = 'PC\player' } }
-        Get-OtherSignedInUser | Should Be 'PC\player'
+    Context 'with its own mocks' {
+        It 'notices that another account elevated the window' {
+            Mock -ModuleName CS2Boost Get-ShellOwners { [pscustomobject]@{ Sid = 'S-1-5-21-1-2-3-1001'; Name = 'PC\player' } }
+            Get-OtherSignedInUser | Should Be 'PC\player'
+        }
     }
 
-    It 'says nothing for your own account or without a desktop' {
-        Mock -ModuleName CS2Boost Get-ShellOwners { [pscustomobject]@{ Sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value; Name = 'me' } }
-        Get-OtherSignedInUser | Should BeNullOrEmpty
-        Mock -ModuleName CS2Boost Get-ShellOwners {}
-        Get-OtherSignedInUser | Should BeNullOrEmpty
+    Context 'with its own mocks' {
+        It 'says nothing for your own account or without a desktop' {
+            Mock -ModuleName CS2Boost Get-ShellOwners { [pscustomobject]@{ Sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value; Name = 'me' } }
+            Get-OtherSignedInUser | Should BeNullOrEmpty
+            Mock -ModuleName CS2Boost Get-ShellOwners {}
+            Get-OtherSignedInUser | Should BeNullOrEmpty
+        }
     }
 }
 

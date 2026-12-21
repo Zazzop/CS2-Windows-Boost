@@ -464,7 +464,9 @@ function Import-PresentMonCsv {
     $chains = @{}
     $width = 0
     $ms = 0.0
-    foreach ($line in [IO.File]::ReadLines($path)) {
+    # Not [IO.File]::ReadLines: an error halfway would leave the file locked.
+    $reader = New-Object IO.StreamReader $path
+    try { while ($null -ne ($line = $reader.ReadLine())) {
         $f = $line.Split($comma)
         if (-not $width) {
             $width = $f.Length
@@ -495,7 +497,7 @@ function Import-PresentMonCsv {
         $c.Times.Add($ms)
         if ($mode -ge 0) { $c.Modes[$f[$mode]]++ }
         if ($latency -ge 0 -and [double]::TryParse($f[$latency], $float, $invariant, [ref]$ms) -and $ms -gt 0) { $c.Input.Add($ms) }
-    }
+    } } finally { $reader.Dispose() }
     if (-not $chains.Count) { throw "No frames of $ProcessName in $CsvPath. Was CS2 rendering during the capture?" }
     $main = $chains.Values | Sort-Object { $_.Times.Count } -Descending | Select-Object -First 1
     [pscustomobject]@{
