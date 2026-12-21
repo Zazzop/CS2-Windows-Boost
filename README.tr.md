@@ -225,12 +225,12 @@ Set-ExecutionPolicy -Scope Process Bypass
 
 **İzin penceresi başka bir hesabın şifresini istedi.** O zaman kişisel ayarlar o hesaba uygulanır. Yönetici hesabıyla oturum aç.
 
-**Nasıl güncellerim?** `git -C CS2-Windows-Boost pull`
+**Nasıl güncellerim?** Kurulum komutunu yeniden çalıştır. Git ile kopyaladıysan: `git -C CS2-Windows-Boost pull`
 
 </details>
 
 ---
 
-**Durum:** yedekleme, geri alma, istatistik, sürücü ve rapor mantığı otomatik testli (`Invoke-Pester .\tests`). Gerçek bir bilgisayarda profilin tamamını uygulama ve FPS yakalama henüz denenmedi; sorun görürsen bildir.
+**Durum:** yedekleme, geri alma, istatistik, sürücü ve rapor mantığı otomatik testli (`Invoke-Pester .\tests`). GitHub ayrıca her değişiklikte Agresif profili tek kullanımlık bir Windows Server makinesinde uygular, geri alır ve geride bir şey kalmadığını denetler. Oyun bilgisayarında kullanım ve FPS yakalama henüz denenmedi; sorun görürsen bildir.
 
 Sorumluluk kullanıcıya aittir. Valve, NVIDIA veya FACEIT ile bağlantılı değildir. [MIT lisansı](LICENSE).

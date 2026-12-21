@@ -88,6 +88,39 @@ Describe 'Apply and restore' {
     }
 }
 
+Describe 'Startup programs' {
+    $state = Join-Path $env:TEMP "cs2boost-startup-$PID.json"
+    $run32 = 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run'
+    $approved32 = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run32'
+    $admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole('Administrators')
+
+    It 'finds, disables and restores a 32-bit program' -Skip:(-not $admin) {
+        if (-not (Test-Path $run32)) { New-Item $run32 -Force | Out-Null }
+        New-ItemProperty $run32 -Name CS2BoostTest -Value 'C:\test.exe' -Force | Out-Null
+        try {
+            $item = @(Get-StartupItems | Where-Object { $_.Name -eq 'CS2BoostTest' })
+            $item.Count | Should Be 1
+            $item[0].Id | Should Be 'startup|HKLM32|CS2BoostTest'
+            Disable-StartupItem -Item $item[0] -StatePath $state
+            @(Get-StartupItems | Where-Object { $_.Name -eq 'CS2BoostTest' })[0].Enabled | Should Be $false
+            Restore-Tweaks -Tweaks @() -StatePath $state | Out-Null
+            @(Get-StartupItems | Where-Object { $_.Name -eq 'CS2BoostTest' })[0].Enabled | Should Be $true
+        } finally {
+            Remove-ItemProperty $run32 -Name CS2BoostTest -ErrorAction SilentlyContinue
+            Remove-ItemProperty $approved32 -Name CS2BoostTest -ErrorAction SilentlyContinue
+            Remove-Item $state -Force -ErrorAction SilentlyContinue
+        }
+    }
+}
+
+Describe 'Run.bat' {
+    It 'does not test for admin rights with a command that needs the Server service' {
+        $bat = Get-Content (Join-Path $root 'Run.bat') -Raw
+        $bat | Should Match '(?m)^fltmc'
+        $bat | Should Not Match '(?m)^net session'
+    }
+}
+
 Describe 'Frame statistics' {
     It 'computes average and low FPS from frametimes' {
         $ms = @(5) * 990 + @(20) * 10
@@ -115,6 +148,12 @@ Describe 'Driver advice' {
         (Get-GpuFamily 'NVIDIA GeForce RTX 4060 Laptop GPU') | Should Be 'Ada'
         (Get-GpuFamily 'NVIDIA GeForce RTX 5070 Ti') | Should Be 'Blackwell'
         (Get-GpuFamily 'AMD Radeon RX 7800 XT') | Should BeNullOrEmpty
+    }
+
+    It 'does not mistake workstation cards for GeForce cards' {
+        foreach ($name in 'Quadro RTX 4000', 'NVIDIA Quadro RTX 5000 with Max-Q Design', 'NVIDIA RTX 4000 Ada Generation', 'NVIDIA RTX 2000 Ada Generation Laptop GPU') {
+            Get-GpuFamily $name | Should BeNullOrEmpty
+        }
     }
 
     It 'converts the Windows driver version to the NVIDIA version' {

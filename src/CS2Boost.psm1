@@ -3,6 +3,7 @@ $script:HighPerfGuid = '8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c'
 $script:StartupApprovedPaths = @(
     'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run'
     'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run'
+    'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run32'
 )
 
 # Not Import-PowerShellDataFile: it goes missing when Windows PowerShell is started from PowerShell 7.
@@ -185,10 +186,16 @@ function Set-HighPerformancePlan {
 # --- Startup programs ----------------------------------------------------------
 
 function Get-StartupItems {
-    foreach ($hive in 'HKCU', 'HKLM') {
-        $run = Get-Item "${hive}:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run" -ErrorAction SilentlyContinue
+    # HKLM32: 32-bit programs register under WOW6432Node, and Task Manager keeps their switch in Run32.
+    $keys = @(
+        @{ Hive = 'HKCU'; Run = 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run'; Approved = $script:StartupApprovedPaths[0] }
+        @{ Hive = 'HKLM'; Run = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run'; Approved = $script:StartupApprovedPaths[1] }
+        @{ Hive = 'HKLM32'; Run = 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run'; Approved = $script:StartupApprovedPaths[2] }
+    )
+    foreach ($k in $keys) {
+        $run = Get-Item $k.Run -ErrorAction SilentlyContinue
         if (-not $run) { continue }
-        $approved = "${hive}:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run"
+        $approved = $k.Approved
         foreach ($name in ($run.GetValueNames() | Where-Object { $_ })) {
             $flag = (Get-RegValue $approved $name).Value
             [pscustomobject]@{
@@ -196,7 +203,7 @@ function Get-StartupItems {
                 Command  = $run.GetValue($name)
                 Enabled  = -not ($flag -and ($flag[0] % 2) -eq 1)
                 Approved = $approved
-                Id       = "startup|$hive|$name"
+                Id       = "startup|$($k.Hive)|$name"
             }
         }
     }
@@ -254,6 +261,8 @@ function Get-SystemSnapshot {
 
 function Get-GpuFamily {
     param([string]$Name)
+    # Workstation cards reuse the numbers ("Quadro RTX 4000", "NVIDIA RTX 4000 Ada") but need other drivers.
+    if ($Name -match 'NVIDIA|Quadro' -and $Name -notmatch 'GeForce') { return $null }
     if ($Name -notmatch '(GTX|RTX|GT)\s*(\d{3,4})') { return $null }
     $model = [int]$Matches[2]
     if ($model -ge 5000) { 'Blackwell' }

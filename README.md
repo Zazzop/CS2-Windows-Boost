@@ -225,12 +225,12 @@ Open `Run.bat` and press **7**, then restart. Settings, tasks and startup choice
 
 **The prompt asked for another account's password.** Then personal settings go to that account. Sign in with an administrator account instead.
 
-**How do I update?** `git -C CS2-Windows-Boost pull`
+**How do I update?** Run the install command again. If you cloned with Git: `git -C CS2-Windows-Boost pull`
 
 </details>
 
 ---
 
-**Status:** backup, restore, statistics, driver and report logic have automated tests (`Invoke-Pester .\tests`). Applying a full profile on a real PC and the FPS capture have not been tried yet, so please report problems.
+**Status:** backup, restore, statistics, driver and report logic have automated tests (`Invoke-Pester .\tests`). On every change GitHub also applies the Aggressive profile on a throwaway Windows Server machine, restores it and checks that nothing is left behind. A gaming PC and the FPS capture have not been tried yet, so please report problems.
 
 Use at your own risk. Not affiliated with Valve, NVIDIA or FACEIT. [MIT license](LICENSE).
