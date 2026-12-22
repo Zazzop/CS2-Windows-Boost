@@ -91,6 +91,7 @@ $appraiser = '\Microsoft\Windows\Application Experience\Microsoft Compatibility 
 $sticky = 'HKCU:\Control Panel\Accessibility\StickyKeys'
 $search = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows Search'
 $stickyBefore = (Get-ItemProperty $sticky -ErrorAction SilentlyContinue).Flags
+$cortanaBefore = (Get-ItemProperty $search -ErrorAction SilentlyContinue).AllowCortana   # GitHub's image has it
 if (-not (Test-Path $sticky)) { New-Item $sticky -Force | Out-Null }
 if (-not (Test-Path $search)) { New-Item $search -Force | Out-Null }
 $old = @(
@@ -121,6 +122,7 @@ $kept = @([IO.File]::ReadAllText($state) | ConvertFrom-Json | ForEach-Object { $
 if ($kept.Count -ne 1 -or $kept[0].Id -notlike '*NoSuchTask') { throw "Only the unknown entry should stay in the backup, found: $(@($kept | ForEach-Object { $_.Id }) -join ', ')" }
 Remove-Item $state, "$state.bak" -Force -ErrorAction SilentlyContinue
 if ($null -eq $stickyBefore) { Remove-ItemProperty $sticky -Name Flags } else { Set-ItemProperty $sticky -Name Flags -Value $stickyBefore }
+if ($null -ne $cortanaBefore) { New-ItemProperty $search -Name AllowCortana -PropertyType DWord -Value $cortanaBefore -Force | Out-Null }
 powercfg /setactive $before['power plan']
 Assert-Restored $before 'old backup'
 
