@@ -159,7 +159,7 @@ Double-click **`GameSession.bat`** (normally, not as administrator). It shows ba
 <a id="cs2"></a>
 ## ⚙️ CS2 settings
 
-| Setting | Choose | Cost in average FPS, compared with the lowest value |
+| Setting | Choose | Cost in average FPS |
 |---|---|---|
 | 🌑 Global Shadow Quality | Low / Medium | Medium 2 %, Very High 10 to 22 % |
 | 🪞 Multisampling (MSAA) | CMAA2 or 2x | CMAA2 1 %, 2x 4 to 10 %, 4x 6 to 12 %, 8x 12 to 18 % |
@@ -170,7 +170,7 @@ Double-click **`GameSession.bat`** (normally, not as administrator). It shows ba
 | 🔆 Boost Player Contrast | On | none measured |
 | ⚡ NVIDIA Reflex | On, or measure it | see below |
 
-Two testers, both at 1280x960: [9Erza, April 2026](https://github.com/9Erza/CS2-Optimization-Guide) (Ryzen 7 7800X3D, RX 9070 XT, 3 runs each) and [ThourCS2, August 2025](https://cybersport.metaratings.ru/news/thour-raskryl-vliyanie-nastroek-grafiki-na-proizvoditelnost-v-cs2-516027/) (Ryzen 7 9800X3D, RTX 5070). In the 2026 test the 1% lows hardly moved: only Very High particles cost more than noise there. A slower graphics card pays more.
+Two testers, both at 1280x960: [9Erza, April 2026](https://github.com/9Erza/CS2-Optimization-Guide) (Ryzen 7 7800X3D, RX 9070 XT, 3 runs each) and [ThourCS2, August 2025](https://cybersport.metaratings.ru/news/thour-raskryl-vliyanie-nastroek-grafiki-na-proizvoditelnost-v-cs2-516027/) (Ryzen 7 9800X3D, RTX 5070). 9Erza compares with the lowest value; ThourCS2 does not say what it compares with. In the 2026 test the 1% lows hardly moved: only Trilinear texture filtering (6.5 %) and Very High particles (4.5 %) cost more than noise there. A slower graphics card pays more.
 
 <details>
 <summary>⚡ <b>Reflex or <code>-noreflex</code>?</b> The evidence points both ways</summary>
@@ -252,7 +252,7 @@ Uses [Intel PresentMon](https://github.com/GameTechDev/PresentMon), downloaded o
 | Disabling the page file | [Can cause crashes](https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/introduction-to-the-page-file) |
 | Disabling SysMain | [Boot time barely changed](https://www.windowslatest.com/2026/10/26/everyone-says-disabling-sysmain-speeds-up-windows-11-so-i-benchmarked-it-on-two-pcs-k4l9/), one app opened slower |
 | Disabling memory compression | [More disk writes, slightly more CPU](https://www.tweaktown.com/guides/11644/i-turned-off-memory-compression-on-my-pc-and-the-numbers-told-a-different-story/index.html) in one test |
-| Disabling Memory Integrity | Weakens security, and FACEIT can ask for it. The cost is real but small: 2.9 % average FPS in [one CS2 test](https://github.com/9Erza/CS2-Optimization-Guide) |
+| Disabling Memory Integrity | Weakens security, and FACEIT can ask for it. The cost is real: 2.9 % average and 5.2 % 1% low FPS in [one CS2 test](https://github.com/9Erza/CS2-Optimization-Guide) |
 | Disabling the Compatibility Appraiser | Older versions of this tool did. Windows [may then stop offering its next version](https://www.winhelponline.com/blog/feature-update-not-offered-wu/). Undo or menu option 9 brings it back |
 | Core affinity, "CPU 0 off" | [Same test](https://github.com/9Erza/CS2-Optimization-Guide): no gain once FACEIT Anti-Cheat runs (855.9 → 857.5 FPS) |
 | Nagle and other TCP tweaks | CS2 matches run over UDP |

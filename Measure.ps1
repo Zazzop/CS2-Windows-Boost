@@ -115,7 +115,7 @@ if (Test-Path -LiteralPath $file) {
 }
 
 if ($FromCsv) {
-    $csvFiles = @($FromCsv -split ',')
+    $csvFiles = @($FromCsv | ForEach-Object { if (Test-Path -LiteralPath $_) { $_ } else { $_ -split ',' } })   # "powershell -File" passes a,b as one string
     $session = [pscustomobject]@{ Started = (Get-Date -Format s); Boot = $null; System = $null; Snapshot = $null; Runs = @($csvFiles | ForEach-Object { Get-RunStats $_ }) }
 } else {
     if ($Fps) {

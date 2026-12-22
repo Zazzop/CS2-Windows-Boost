@@ -29,7 +29,7 @@ xychart-beta
 |---|---|---|---|---|
 | Jun 2023, beta | [Player](https://steamcommunity.com/app/730/discussions/0/3819662889082650572/), Core i9-9900K, RTX 3080, 240 fps camera, 9 shots each. Click to picture | 15.3 ms | 18.0 ms | The opposite result, but the difference is less than one camera frame (4.2 ms). With Boost: 20.8 ms |
 | Oct 2024 | [Player](https://steamcommunity.com/workshop/filedetails/discussion/3240880604/4851030327581271338/?l=english), Ryzen 5 5600X, RTX 2060 Super, all low. FPS average / 1% low | 462.6 / 186.2 | 464.6 / 181.1 | One PC, one number each. No real difference |
-| Jun 2025 | [Users, via GameGPU](https://en.gamegpu.com/news/zhelezo/reflex-v-cs2-vyzyvaet-padenie-proizvoditelnosti-i-nestabilnyj-fps). `-noreflex` with the FPS limit in the driver, against Reflex with the limit in the game. 1% low | 405.5 | 312 to 313 | Hardware not stated. Two things changed at once, so the driver limit may be the reason. Latency not measured |
+| Jun 2025 | [Users, via GameGPU](https://en.gamegpu.com/news/zhelezo/reflex-v-cs2-vyzyvaet-padenie-proizvoditelnosti-i-nestabilnyj-fps). `-noreflex` with the FPS limit in the driver, against Reflex on, or the limit in the game. 1% low | 405.5 | 312 to 313 | Hardware not stated. Two things changed at once, so the driver limit may be the reason. Latency not measured |
 | Apr 2026 | [9Erza](https://github.com/9Erza/CS2-Optimization-Guide), Ryzen 7 7800X3D, RX 9070 XT, AMD Anti-Lag 2. Average / 1% low | 906.9 / 284.0 | 871.9 / 282.1 | 3 runs each, no spread given. Costs 3.9 % average; latency not measured |
 | Oct 2026 | [FPSHUB](https://www.fpshub.com/1116029/nvidia-reflex-vs-input-lag-in-esports-benchmarking-latency-in-fortnite-and-counter-strike-2/), RTX 5090, Reflex. Latency at 1080p / 1440p / 4K | 3.8 / 4.5 / 7.3 ms | 3.2 / 4.1 / 5.8 ms | Low: the parts list pairs an AMD processor with an Intel motherboard |
 
@@ -90,7 +90,7 @@ Set-ExecutionPolicy -Scope Process Bypass
 - The report compares the geometric means of both sides and gives a 95 % range for the true change (Welch's t interval on the logarithms, in the spirit of [Kalibera and Jones](https://ar5iv.labs.arxiv.org/html/2007.10899)). **Faster** or **slower** needs a range that lies completely on one side of zero, for average FPS or 1% low. Otherwise it says **no difference proven**.
 - It also says how small a change your runs could have shown 4 times out of 5. With 5 runs a side that differ by about 1 % among themselves, that is 2 %; if they differ by 3 %, it is 6 %. No difference proven does not mean no difference.
 - Two or more rounds have to point the same way. From 3 starts of Windows on both sides, each start counts as one sample instead of each run.
-- Why so strict? In our own simulation with runs that vary by 2 % and **no** real change, "more than 3 % difference between one run each" was wrong 29 % of the time, this method with 5 runs 4 %.
+- Why so strict? In our own simulation with runs that vary by 2 % and **no** real change, "more than 3 % difference between one run each" was wrong 29 % of the time, this method with 5 runs 4 %. That holds within one start of Windows. When Windows is restarted between the sides, the start itself adds a difference: with 1 or 2 starts per side the simulation went wrong far more often, with 3 starts 2 to 3 %.
 
 ### What the numbers are
 

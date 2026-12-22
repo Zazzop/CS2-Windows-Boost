@@ -32,7 +32,7 @@ if ($running.Count) {
         Start-Sleep -Seconds 2
         $left = @($running | Where-Object { try { -not $_.HasExited } catch { $false } })
         if ($left.Count) { "Still running, not forced: $(($left.ProcessName | Sort-Object -Unique) -join ', ')" }
-        $reopen = @($running | Where-Object { $left -notcontains $_ } | ForEach-Object { $paths[$_.Id] } | Where-Object { $_ } | Sort-Object -Unique)
+        $reopen = @($paths.Values | Where-Object { $_ } | Sort-Object -Unique)
     }
 } else { 'No listed background apps are running.' }
 
@@ -48,6 +48,7 @@ while (-not (Get-Process cs2 -ErrorAction SilentlyContinue) -and (Get-Date) -lt 
 while (Get-Process cs2 -ErrorAction SilentlyContinue) { Start-Sleep -Seconds 10 }
 
 foreach ($path in $reopen) {
+    if (Get-Process ([IO.Path]::GetFileNameWithoutExtension($path)) -ErrorAction SilentlyContinue) { continue }   # it never closed, or is back already
     # Store apps cannot be started from their install path; Windows brings them back itself.
     try {
         if ($path -like '*\OneDrive.exe') { Start-Process $path -ArgumentList '/background' }   # without opening its folder

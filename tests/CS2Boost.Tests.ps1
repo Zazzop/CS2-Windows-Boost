@@ -149,6 +149,20 @@ Describe 'Apply and restore' {
         (Get-ItemProperty $key).Existing | Should Be 7
         Test-Path $state | Should Be $false
         Test-Path "$state.bak" | Should Be $false
+        # The damaged file is newer than the copy, so it is kept.
+        Get-Content "$state.damaged-*" -Raw | Should Match 't\.exis'
+        Remove-Item "$state.damaged-*"
+    }
+
+    It 'does not take a locked backup for a damaged one' {
+        Invoke-Tweaks -Tweaks @($tweaks[0]) -StatePath $state | Out-Null
+        Invoke-Tweaks -Tweaks @($tweaks[1]) -StatePath $state | Out-Null
+        $lock = [IO.File]::Open($state, 'Open', 'Read', 'None')
+        try { { Restore-Tweaks -Tweaks $tweaks -StatePath $state } | Should Throw 'cannot be opened' } finally { $lock.Dispose() }
+        (Get-ItemProperty $key).Existing | Should Be 0
+        Restore-Tweaks -Tweaks $tweaks -StatePath $state | Out-Null
+        (Get-ItemProperty $key).Existing | Should Be 7
+        (Get-ItemProperty "$key\Sub" -ErrorAction SilentlyContinue).Missing | Should BeNullOrEmpty
     }
 
     It 'refuses to start over when no readable backup is left' {
@@ -156,6 +170,7 @@ Describe 'Apply and restore' {
         { Invoke-Tweaks -Tweaks $tweaks -StatePath $state } | Should Throw 'cannot be read'
         (Get-ItemProperty $key).Existing | Should Be 7
         Get-Content $state -Raw | Should Match 't\.exis'
+        Remove-Item "$state.damaged-*"
     }
 
     It 'finishes after an interrupted run and still knows the originals' {
@@ -268,9 +283,22 @@ Describe 'Settings you made yourself' {
  {"Id":"ui.cortana","Path":"","Name":"AllowCortana","Existed":false,"Value":null,"Kind":null},
  {"Id":"task|\\Microsoft\\Windows\\Application Experience\\Microsoft Compatibility Appraiser","Path":"","Name":"","Existed":true,"Value":"","Kind":""},
  {"Id":"power.plan","Path":"","Name":"","Existed":true,"Value":"381b4222-f694-41f0-9685-ff5bb260df2e","Kind":""},
+ {"Id":"svc.WerSvc","Path":"","Name":"Start","Existed":true,"Value":3,"Kind":"DWord"},
+ {"Id":"bg.wer","Path":"","Name":"Disabled","Existed":false,"Value":null,"Kind":null,"Chosen":true},
  {"Id":"dvr.config","Path":"","Name":"GameDVR_Enabled","Existed":true,"Value":1,"Kind":"DWord"}]
 '@ | Set-Content $state
-        (Get-OutdatedBackupIds -StatePath $state) -join ',' | Should Be 'keys.sticky,ui.cortana,task|\Microsoft\Windows\Application Experience\Microsoft Compatibility Appraiser,power.plan'
+        (Get-OutdatedBackupIds -StatePath $state) -join ',' | Should Be 'keys.sticky,ui.cortana,task|\Microsoft\Windows\Application Experience\Microsoft Compatibility Appraiser,power.plan,svc.WerSvc'
+    }
+
+    It 'remembers what you picked yourself, also when an older version had set it already' {
+        $t = @{ Id = 'svc.WerSvc'; Path = $key; Name = 'Start'; Kind = 'DWord'; Value = 4; Why = 'x' }
+        New-ItemProperty $key -Name Start -PropertyType DWord -Value 4 -Force | Out-Null
+        '[{"Id":"svc.WerSvc","Path":"","Name":"Start","Existed":true,"Value":3,"Kind":"DWord"}]' | Set-Content $state
+        @(Get-OutdatedBackupIds -StatePath $state).Count | Should Be 1
+        Invoke-Tweaks -Tweaks @($t) -StatePath $state -Chosen | Out-Null
+        @(Get-OutdatedBackupIds -StatePath $state).Count | Should Be 0
+        $entry = Get-Content $state -Raw | ConvertFrom-Json | ForEach-Object { $_ }
+        $entry.Value | Should Be 3
     }
 }
 
@@ -636,7 +664,7 @@ Describe 'Report from single runs' {
         $md | Should Match '\| Average FPS \| \+5\.0 % \| \+3\.8 to \+6\.2 % \| 1\.6 % \| higher \|'
         $md | Should Match '\| Frame-time spread \| -4\.8 % .*\| more even \|'
         $md | Should Match '\| Software input latency \| -4\.8 % .*\| shorter \|'
-        $md | Should Match 'Only one start of Windows'
+        $md | Should Match 'Fewer than 3 known starts of Windows'
         $md | Should Match '\| Average FPS \| 400 \| 420 \| \+5\.0 % \|'
     }
 

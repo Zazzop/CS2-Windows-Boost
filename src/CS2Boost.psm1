@@ -78,6 +78,17 @@ function Write-FileAtomic([string]$Path, [string]$Text, [string]$Backup) {
     else { [IO.File]::Replace($tmp, $Path, [NullString]::Value) }
 }
 
+# Antivirus and backup programs hold a file for a moment.
+function Read-FileText([string]$Path) {
+    for ($try = 1; ; $try++) {
+        try { return [IO.File]::ReadAllText($Path) }
+        catch {
+            if ($try -ge 5) { throw "The backup $Path cannot be opened, so nothing was changed: $($_.Exception.Message)" }
+            Start-Sleep -Milliseconds 200
+        }
+    }
+}
+
 function ConvertFrom-StateJson([string]$Text) {
     if (-not $Text.Trim([char[]](0, 9, 10, 13, 32, 0xFEFF))) { throw 'the file is empty' }
     $data = ConvertFrom-Json -InputObject $Text
@@ -94,8 +105,17 @@ function Read-State($StatePath) {
     $files = @($StatePath, "$StatePath.bak" | Where-Object { Test-Path -LiteralPath $_ })
     if (-not $files.Count) { return }
     foreach ($file in $files) {
-        try { $entries = @(ConvertFrom-StateJson ([IO.File]::ReadAllText($file))) }
-        catch { $problem = $_.Exception.Message; continue }
+        $text = Read-FileText $file   # throws when the file cannot be opened: a locked file is not a damaged one
+        try { $entries = @(ConvertFrom-StateJson $text) }
+        catch {
+            $problem = $_.Exception.Message
+            # It is newer than the .bak copy, so it may hold originals that exist nowhere else.
+            if ($file -eq $StatePath) {
+                $keep = "$file.damaged-$((Get-Item -LiteralPath $file).LastWriteTimeUtc.ToString('yyyyMMddHHmmss', [Globalization.CultureInfo]::InvariantCulture))"
+                if (-not (Test-Path -LiteralPath $keep)) { Copy-Item -LiteralPath $file -Destination $keep }
+            }
+            continue
+        }
         if ($file -ne $StatePath) { Write-Warning "$StatePath is missing or damaged. Using the copy from one step earlier: $file" }
         return $entries
     }
@@ -127,6 +147,15 @@ function Add-Backup($StatePath, [object[]]$Entries) {
     if (-not $new.Count) { return }
     Save-State $StatePath ($state + $new)
     $new | ForEach-Object { $_.Id }
+}
+
+# Notes that the user picked these changes, so they are never called a leftover of an older version.
+function Set-Chosen($StatePath, [string[]]$Ids) {
+    $state = @(Read-State $StatePath)
+    $new = @($state | Where-Object { $Ids -contains $_.Id -and -not $_.Chosen })
+    if (-not $new.Count) { return }
+    $new | Add-Member -NotePropertyName Chosen -NotePropertyValue $true -Force
+    Save-State $StatePath $state
 }
 
 function Remove-Backup($StatePath, [string[]]$Ids) {
@@ -168,7 +197,8 @@ function Invoke-Tweaks {
         [Parameter(Mandatory)][AllowEmptyCollection()]$Tweaks,
         [string[]]$Tasks = @(),
         [Parameter(Mandatory)][string]$StatePath,
-        [switch]$DryRun
+        [switch]$DryRun,
+        [switch]$Chosen   # picked one by one, not part of a profile
     )
     # 1. Look only.
     $plan = @(
@@ -208,6 +238,9 @@ function Invoke-Tweaks {
         }
         # A change that did not happen leaves nothing to undo.
         if ($unchanged.Count) { Remove-Backup $StatePath $unchanged }
+    }
+    if ($Chosen -and -not $DryRun) {
+        Set-Chosen $StatePath @($plan | Where-Object { 'Applied', 'AlreadySet' -contains $_.Status } | ForEach-Object { $_.Entry.Id })
     }
     $plan | Select-Object Id, Status, Why
 }
@@ -269,17 +302,19 @@ function Restore-Tweaks {
 }
 
 # Changes in this PC's backup that this version would not make any more: retired entries, Sticky Keys
-# settings an older version overwrote, and a power plan nobody asked for.
+# settings an older version overwrote, a power plan nobody asked for, and entries that used to be in a
+# profile and are optional now.
 function Get-OutdatedBackupIds {
     param([Parameter(Mandatory)][string]$StatePath)
     $m = Get-Manifest
     $retired = @($m.Retired | ForEach-Object { $_.Id }) + @($m.RetiredTasks | ForEach-Object { "task|$_" })
+    $optional = @($m.Optional | ForEach-Object { $_.Id })
     $guarded = @{}
     foreach ($t in Get-Tweaks -Profile All) { if ($t.Default) { $guarded[$t.Id] = $t.Default } }
     foreach ($e in @(Read-State $StatePath)) {
         if ($retired -contains $e.Id) { $e.Id }
         elseif ($e.Existed -and $guarded[$e.Id] -and "$($e.Value)" -ne $guarded[$e.Id]) { $e.Id }
-        elseif ($e.Id -eq 'power.plan' -and -not $e.Chosen) { $e.Id }
+        elseif (($e.Id -eq 'power.plan' -or $optional -contains $e.Id) -and -not $e.Chosen) { $e.Id }
     }
 }
 
@@ -359,12 +394,14 @@ function Set-HighPerformancePlan {
     if ($blocker) { return & $result "Skipped: $blocker" }
     if (@(Get-PlanIds) -notcontains $script:HighPerfGuid) { return & $result 'Skipped: plan not available' }
     $active = Get-ActivePlan
-    if ($active -eq $script:HighPerfGuid) { return & $result 'AlreadySet' }
+    if ($active -eq $script:HighPerfGuid) {
+        if (-not $DryRun) { Set-Chosen $StatePath 'power.plan' }
+        return & $result 'AlreadySet'
+    }
     if ($DryRun) { return & $result 'WouldApply' }
-    # Chosen: you asked for it. Versions before the -PowerPlan switch did it unasked and left the field out.
-    $entry = New-BackupEntry 'power.plan' '' '' @{ Existed = $true; Value = $active; Kind = '' } |
-        Add-Member -NotePropertyName Chosen -NotePropertyValue $true -PassThru
-    [void](Add-Backup $StatePath $entry)
+    [void](Add-Backup $StatePath (New-BackupEntry 'power.plan' '' '' @{ Existed = $true; Value = $active; Kind = '' }))
+    # Versions before the -PowerPlan switch did it unasked, without this note.
+    Set-Chosen $StatePath 'power.plan'
     Set-ActivePlan $script:HighPerfGuid
     & $result 'Applied'
 }
@@ -827,8 +864,8 @@ function New-ComparisonReport {
         $lines += "Runs: $($a.Runs.Count) before, $($b.Runs.Count) after. Rounds: $($a.Rounds.Count) before, $($b.Rounds.Count) after."
         if ($pairs -ge 2) { $lines += "The direction held in $agree of $pairs rounds." }
         if ($perBoot) { $lines += 'With 3 or more starts of Windows on both sides, each start counts as one sample.' }
-        elseif ($a.Boots.Count -lt 2 -or $b.Boots.Count -lt 2) {
-            $lines += 'Only one start of Windows on a side: a different start alone can look like a small gain or loss. To be sure, undo the change, restart, measure "before" again under the same name, then apply it, restart and measure "after" again.'
+        else {
+            $lines += 'Fewer than 3 known starts of Windows on a side: a different start alone can look like a gain or loss. To be sure, undo the change, restart, measure "before" again under the same name, then apply it, restart and measure "after" again.'
         }
     }
 

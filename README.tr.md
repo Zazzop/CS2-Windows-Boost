@@ -159,7 +159,7 @@ Tüm ayarların tam listesi [`src/tweaks.psd1`](src/tweaks.psd1) dosyasında; `.
 <a id="cs2"></a>
 ## ⚙️ CS2 ayarları
 
-| Ayar | Seç | En düşük değere göre ortalama FPS kaybı |
+| Ayar | Seç | Ortalama FPS kaybı |
 |---|---|---|
 | 🌑 Global Shadow Quality | Low / Medium | Medium %2, Very High %10-22 |
 | 🪞 Multisampling (MSAA) | CMAA2 veya 2x | CMAA2 %1, 2x %4-10, 4x %6-12, 8x %12-18 |
@@ -170,7 +170,7 @@ Tüm ayarların tam listesi [`src/tweaks.psd1`](src/tweaks.psd1) dosyasında; `.
 | 🔆 Boost Player Contrast | Açık | ölçülen kayıp yok |
 | ⚡ NVIDIA Reflex | Açık, ya da ölç | aşağıya bak |
 
-İki testçi, ikisi de 1280x960: [9Erza, Nisan 2026](https://github.com/9Erza/CS2-Optimization-Guide) (Ryzen 7 7800X3D, RX 9070 XT, her ayar 3 koşu) ve [ThourCS2, Ağustos 2025](https://cybersport.metaratings.ru/news/thour-raskryl-vliyanie-nastroek-grafiki-na-proizvoditelnost-v-cs2-516027/) (Ryzen 7 9800X3D, RTX 5070). 2026 testinde %1 low değerleri neredeyse hiç değişmedi: yalnız Very High parçacıkların kaybı gürültüden büyük. Daha yavaş bir ekran kartı daha çok kaybeder.
+İki testçi, ikisi de 1280x960: [9Erza, Nisan 2026](https://github.com/9Erza/CS2-Optimization-Guide) (Ryzen 7 7800X3D, RX 9070 XT, her ayar 3 koşu) ve [ThourCS2, Ağustos 2025](https://cybersport.metaratings.ru/news/thour-raskryl-vliyanie-nastroek-grafiki-na-proizvoditelnost-v-cs2-516027/) (Ryzen 7 9800X3D, RTX 5070). 9Erza en düşük değerle karşılaştırıyor, ThourCS2 neyle karşılaştırdığını yazmamış. 2026 testinde %1 low değerleri neredeyse hiç değişmedi: yalnız Trilinear doku filtrelemenin (%6,5) ve Very High parçacıkların (%4,5) kaybı gürültüden büyük. Daha yavaş bir ekran kartı daha çok kaybeder.
 
 <details>
 <summary>⚡ <b>Reflex mi, <code>-noreflex</code> mi?</b> Kanıtlar iki yönü de gösteriyor</summary>
@@ -252,7 +252,7 @@ Rapor **Faster** (daha hızlı), **Slower** (daha yavaş) ya da **No difference 
 | Sayfa dosyasını kapatmak | [Çökmeye yol açabilir](https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/introduction-to-the-page-file) |
 | SysMain'i kapatmak | [Açılış süresi neredeyse değişmedi](https://www.windowslatest.com/2026/10/26/everyone-says-disabling-sysmain-speeds-up-windows-11-so-i-benchmarked-it-on-two-pcs-k4l9/), bir uygulama daha yavaş açıldı |
 | Bellek sıkıştırmayı kapatmak | Bir testte [daha çok disk yazma, biraz daha çok CPU](https://www.tweaktown.com/guides/11644/i-turned-off-memory-compression-on-my-pc-and-the-numbers-told-a-different-story/index.html) |
-| Memory Integrity'yi kapatmak | Güvenliği zayıflatır ve FACEIT isteyebilir. Bedeli gerçek ama küçük: [bir CS2 testinde](https://github.com/9Erza/CS2-Optimization-Guide) ortalama FPS'in %2,9'u |
+| Memory Integrity'yi kapatmak | Güvenliği zayıflatır ve FACEIT isteyebilir. Bedeli gerçek: [bir CS2 testinde](https://github.com/9Erza/CS2-Optimization-Guide) ortalama FPS'in %2,9'u, %1 low'un %5,2'si |
 | Compatibility Appraiser'ı kapatmak | Bu aracın eski sürümleri kapatıyordu. Windows o zaman [yeni sürümünü önermeyebilir](https://www.winhelponline.com/blog/feature-update-not-offered-wu/). Geri alma ya da menüdeki 9 geri açar |
 | Çekirdek seçimi, "CPU 0 kapalı" | [Aynı test](https://github.com/9Erza/CS2-Optimization-Guide): FACEIT Anti-Cheat çalışırken kazanç yok (855.9 → 857.5 FPS) |
 | Nagle ve diğer TCP ayarları | CS2 maçları UDP kullanır |

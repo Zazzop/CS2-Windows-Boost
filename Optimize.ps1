@@ -87,9 +87,9 @@ function Show-Outdated {
     Write-Host 'Menu option 9, or .\Optimize.ps1 -RestoreOutdated, puts back only those.'
 }
 
-function Invoke-Changes($Tweaks, [string[]]$Tasks, [bool]$Preview) {
+function Invoke-Changes($Tweaks, [string[]]$Tasks, [bool]$Preview, [bool]$Chosen) {
     if (-not $Preview) { Assert-CanChange; New-RestorePoint }
-    Show-Results (Invoke-Tweaks -Tweaks $Tweaks -Tasks $Tasks -StatePath $StatePath -DryRun:$Preview)
+    Show-Results (Invoke-Tweaks -Tweaks $Tweaks -Tasks $Tasks -StatePath $StatePath -DryRun:$Preview -Chosen:$Chosen)
     if ($Preview) { return }
     Write-Host "Done. Backup: $StatePath`nRestart Windows for service changes to take effect." -ForegroundColor Green
     Show-Outdated
@@ -104,7 +104,7 @@ function Invoke-Optional([string[]]$Ids, [bool]$Preview) {
     $all = @(Get-Tweaks -Profile Optional)
     $unknown = @($Ids | Where-Object { $all.Id -notcontains $_ })
     if ($unknown.Count) { throw "Not an optional entry: $($unknown -join ', '). There are: $($all.Id -join ', ')" }
-    Invoke-Changes @($all | Where-Object { $Ids -contains $_.Id }) @() $Preview
+    Invoke-Changes @($all | Where-Object { $Ids -contains $_.Id }) @() $Preview $true
 }
 
 function Invoke-PowerPlan([bool]$Preview) {
@@ -128,9 +128,11 @@ function Invoke-Restore([bool]$OutdatedOnly) {
     $results = @(Restore-Tweaks @arguments)
     $results | Format-Table Id, Status -AutoSize -Wrap | Out-Host
     $failed = @($results | Where-Object { $_.Status -like 'Failed*' })
+    $damaged = @(Get-Item "$StatePath.damaged-*" -ErrorAction SilentlyContinue)
     if ($failed.Count) { Write-Warning "$($failed.Count) of $($results.Count) could not be put back. They stay in the backup: restart Windows and run Restore again." }
-    elseif (-not @($results | Where-Object { $_.Status -like 'Kept*' }).Count) { Write-Host 'Everything listed above was put back and checked.' -ForegroundColor Green }
+    elseif (-not $damaged.Count -and -not @($results | Where-Object { $_.Status -like 'Kept*' }).Count) { Write-Host 'Everything listed above was put back and checked.' -ForegroundColor Green }
     if (@($results | Where-Object { $_.Status -like 'Kept*' }).Count) { Write-Warning 'This version does not know the entries marked "Kept". Restore them with the version that made them.' }
+    if ($damaged.Count) { Write-Warning "The newest backup was damaged, so changes from your last run may still be in place. Its copy is $($damaged[-1].FullName). Delete the copy when you no longer need it." }
     Write-Host 'Restart Windows to finish. Removed Store apps must be reinstalled from Microsoft Store.'
 }
 
@@ -165,6 +167,9 @@ function Invoke-Bloat {
     }
 }
 
+if ($DryRun -and ($Restore -or $RestoreOutdated -or $Startup -or $RemoveBloat -or -not ($Profile -or $Optional -or $PowerPlan))) {
+    throw '-DryRun works with -Profile, -Optional and -PowerPlan only. Nothing was changed.'
+}
 if ($List) {
     foreach ($group in 'Safe', 'Aggressive', 'Optional') {
         $skip = if ($group -eq 'Aggressive') { @(Get-Tweaks -Profile Safe).Id } else { @() }
